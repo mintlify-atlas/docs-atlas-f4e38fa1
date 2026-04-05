@@ -1,0 +1,110 @@
+---
+title: "Building on macOS"
+description: "Compile Chatterino 2 from source on macOS"
+---
+
+<Info>
+  Chatterino 2 is built and tested in CI on macOS 13 (Ventura) on Intel. Apple Silicon machines running macOS 13 are also used for local development and testing.
+</Info>
+
+## Prerequisites
+
+### Xcode command line tools
+
+1. Install Xcode from the App Store.
+2. Open Xcode, go to **Settings → Locations**, and activate the **Command Line Tools** entry.
+
+Alternatively, install only the command line tools without the full Xcode IDE:
+
+```bash
+xcode-select --install
+```
+
+### Homebrew
+
+Install [Homebrew](https://brew.sh/) if you do not already have it:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+### Dependencies
+
+<Tip>
+  Use Homebrew to install Qt 6 and all other build dependencies in a single command.
+</Tip>
+
+```bash
+brew install boost openssl@3 rapidjson cmake qt@6
+```
+
+## Build steps
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone with submodules included:
+
+    ```bash
+    git clone --recurse-submodules https://github.com/Chatterino/chatterino2.git
+    cd chatterino2
+    ```
+
+    If you already cloned without submodules, run:
+
+    ```bash
+    git submodule update --init --recursive
+    ```
+  </Step>
+  <Step title="Create a build directory">
+    ```bash
+    mkdir build && cd build
+    ```
+  </Step>
+  <Step title="Configure with CMake">
+    Point CMake at the Homebrew Qt 6 installation:
+
+    ```bash
+    cmake -DCMAKE_PREFIX_PATH=/opt/homebrew/opt/qt@6 ..
+    ```
+
+    To enable Lua plugin support, append `-DCHATTERINO_PLUGINS=ON`:
+
+    ```bash
+    cmake -DCMAKE_PREFIX_PATH=/opt/homebrew/opt/qt@6 -DCHATTERINO_PLUGINS=ON ..
+    ```
+
+    <Note>
+      On Intel Macs, Homebrew installs to `/usr/local` rather than `/opt/homebrew`. Adjust the prefix path accordingly: `-DCMAKE_PREFIX_PATH=/usr/local/opt/qt@6`.
+    </Note>
+  </Step>
+  <Step title="Build the project">
+    ```bash
+    make
+    ```
+
+    The resulting application bundle is located at:
+
+    ```
+    bin/chatterino.app/Contents/MacOS/chatterino
+    ```
+  </Step>
+</Steps>
+
+## Qt Creator (alternative)
+
+You can use Qt Creator instead of the terminal. Open `CMakeLists.txt` in Qt Creator, apply the same CMake arguments shown above in the project's CMake settings, then use the build and run controls in the IDE.
+
+## CMake build options
+
+The following options can be appended to the `cmake` configure command with `-D<OPTION>=<VALUE>`:
+
+| Option | Default | Description |
+|---|---|---|
+| `CHATTERINO_PLUGINS` | `ON` | Enable alpha Lua plugin support |
+| `CHATTERINO_SPELLCHECK` | `OFF` | Enable spellchecking (requires Hunspell) |
+| `BUILD_WITH_QTKEYCHAIN` | `ON` | Store credentials in the system keychain |
+| `BUILD_WITH_QT6` | `ON` | Build against Qt 6 instead of Qt 5 |
+| `BUILD_WITH_CRASHPAD` | `OFF` | Attach Crashpad for crash reporting |
+| `CHATTERINO_LTO` | `OFF` | Enable link-time optimisation across all targets |
+| `BUILD_TESTS` | `OFF` | Build the test suite |
+| `BUILD_BENCHMARKS` | `OFF` | Build benchmarks |

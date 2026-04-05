@@ -1,0 +1,76 @@
+---
+title: "Plugins overview"
+description: "Extend Chatterino 2 with Lua plugins"
+---
+
+Chatterino 2 supports a Lua plugin system that lets you add custom commands, hook into tab completion, make network requests, and more — all from scripts you write and control.
+
+<Note>
+  Plugins execute arbitrary Lua code on your machine. While Chatterino attempts to make the plugin system reasonably safe, safety cannot be guaranteed. Only install plugins from sources you trust.
+</Note>
+
+## Requirements
+
+The plugin system is not enabled in all builds. Chatterino must be compiled with the `CHATTERINO_PLUGINS` CMake option for plugin support to be available. Official release builds include this option.
+
+## What you can do with plugins
+
+- **Register custom slash commands** — add new `/commands` that execute Lua functions when typed in chat
+- **Hook into tab completion** — provide custom completion suggestions as users type
+- **Send messages to channels** — post chat messages or trigger Twitch commands programmatically
+- **Make HTTP requests** — call external APIs and process responses asynchronously (requires the `Network` permission)
+- **Open WebSocket connections** — connect to real-time data streams
+- **Create rich system messages** — add styled, interactive messages with links, mentions, and images directly into any channel view
+- **Read and write files** — persist configuration or data in the plugin's dedicated data directory (requires `FilesystemRead` and/or `FilesystemWrite` permissions)
+
+## Plugin directory
+
+Chatterino searches for plugins in the `Plugins` directory inside the app data folder, in the same location as `Settings` and `Logs`.
+
+Each plugin lives in its own subdirectory. The entry point is `init.lua`, and metadata is declared in `info.json`:
+
+```
+Plugins/
+└── my_plugin/
+    ├── init.lua
+    ├── info.json
+    └── data/
+```
+
+`init.lua` is loaded when the plugin is enabled. You can load additional Lua files from your plugin directory using `require()`.
+
+`info.json` contains the plugin's name, description, authors, version, license, and declared permissions. The `version` field must be [semver 2.0](https://semver.org/) compliant.
+
+## Available Lua standard library
+
+The following sections of the Lua 5.4 standard library are available to plugins:
+
+| Module  | Notes                                                                              |
+| ------- | ---------------------------------------------------------------------------------- |
+| `_G`    | Most globals, including `print`, `require`, `pcall`, `xpcall`, `tostring`, etc.   |
+| `math`  | Full math library                                                                  |
+| `string`| Full string library                                                                |
+| `table` | Full table library                                                                 |
+| `utf8`  | Full utf8 library                                                                  |
+| `io`    | File I/O — `stdin`, `stdout`, and `stderr` are not available; some functions require permissions |
+
+The official Lua 5.4 manual is at [lua.org/manual/5.4](https://www.lua.org/manual/5.4/manual.html#6).
+
+All Chatterino-specific functions are in the global `c2` table.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Getting started" icon="rocket" href="/plugins/getting-started">
+    Create your first plugin with a custom slash command.
+  </Card>
+  <Card title="Permissions" icon="lock" href="/plugins/permissions">
+    Declare the permissions your plugin needs for file and network access.
+  </Card>
+  <Card title="Plugin API overview" icon="code" href="/dev/api/overview">
+    Browse the full Chatterino Lua API reference.
+  </Card>
+  <Card title="Channel API" icon="message" href="/dev/api/channel">
+    Send messages, add system messages, and inspect channel state.
+  </Card>
+</CardGroup>

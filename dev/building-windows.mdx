@@ -1,0 +1,190 @@
+---
+title: "Building on Windows"
+description: "Compile Chatterino 2 from source on Windows"
+---
+
+<Info>
+  Installing all development prerequisites and libraries requires approximately **12 GB** of free disk space on your `C:` drive. The vcpkg approach requires **more than 30 GB**. Ensure you have sufficient space before proceeding.
+</Info>
+
+<Note>
+  This guide assumes a 64-bit system. If you need a 32-bit build, you will need to locate alternate download links manually.
+</Note>
+
+<Tabs>
+  <Tab title="MSVC + Qt installer">
+    ## Prerequisites
+
+    ### Visual Studio 2022
+
+    Download and install [Visual Studio 2022 Community](https://visualstudio.microsoft.com/downloads/). During installation, select the **Desktop development with C++** workload.
+
+    <Info>
+      The Visual Studio installation takes approximately 8 GB of disk space. You do not need to sign in with a Microsoft account after setup.
+    </Info>
+
+    ### Qt
+
+    1. Visit the [Qt Open Source download page](https://www.qt.io/download-open-source) and download the Qt Online Installer.
+    2. Create a Qt account when prompted.
+    3. In the installer, expand the **Qt** tree and select the latest stable Qt version (e.g. `Qt 6.5.3`).
+    4. Under that version, select:
+       - `MSVC 2019 64-bit` (or `MSVC 2022 64-bit` for Qt 6.8 and later)
+       - **Additional Libraries** → `Qt Image Formats`
+    5. Under **Tools**, ensure `Qt Creator` and `Debugging Tools for Windows` are checked.
+    6. Complete the installation (~2 GB).
+
+    Once Qt is installed, add its `bin` directory to your `PATH` — for example, `C:\Qt\6.5.3\msvc2019_64\bin`.
+
+    <AccordionGroup>
+      <Accordion title="How to add Qt to PATH">
+        1. Type **path** in the Windows Start menu and click **Edit the system environment variables**.
+        2. Click **Environment Variables...**.
+        3. In the **User variables** or **System variables** section, find **Path** and double-click it.
+        4. Click **New** and paste your Qt bin path (e.g. `C:\Qt\6.5.3\msvc2019_64\bin`).
+        5. Click **Ok**.
+      </Accordion>
+    </AccordionGroup>
+
+    ### Conan 2
+
+    Install [Conan 2](https://conan.io/downloads.html) and ensure it is available in your `PATH`.
+
+    After installing, generate a default profile:
+
+    ```cmd
+    conan profile detect
+    ```
+
+    ## Build steps
+
+    Open the **x64 Native Tools Command Prompt for VS 2022** (installed with Visual Studio), navigate to your cloned `chatterino2` directory, then run:
+
+    <Steps>
+      <Step title="Clone the repository">
+        ```cmd
+        git clone --recurse-submodules https://github.com/Chatterino/chatterino2.git
+        cd chatterino2
+        ```
+      </Step>
+      <Step title="Create a build directory">
+        ```cmd
+        mkdir build
+        cd build
+        ```
+      </Step>
+      <Step title="Install dependencies via Conan">
+        ```cmd
+        conan install .. -s build_type=Release -c tools.cmake.cmaketoolchain:generator="NMake Makefiles" --build=missing --output-folder=.
+        ```
+
+        For a debug build, also add `-s compiler.runtime_type=Debug` to the `conan install` call.
+      </Step>
+      <Step title="Configure with CMake">
+        ```cmd
+        cmake -G"NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="conan_toolchain.cmake" -DCMAKE_PREFIX_PATH="C:\Qt\6.5.3\msvc2019_64" ..
+        ```
+
+        To enable Lua plugin support, append `-DCHATTERINO_PLUGINS=ON`.
+      </Step>
+      <Step title="Build the project">
+        ```cmd
+        nmake
+        ```
+      </Step>
+      <Step title="Deploy Qt runtime DLLs">
+        After the build succeeds, run `windeployqt` to bundle required Qt libraries alongside the executable:
+
+        ```cmd
+        windeployqt bin/chatterino.exe --release --no-compiler-runtime --no-translations --no-opengl-sw --dir bin/
+        ```
+
+        If `windeployqt` is not found, your Qt `bin` directory is not in your `PATH`.
+      </Step>
+    </Steps>
+
+    <Tip>
+      Use **Qt Creator** as your IDE instead of the command line. Open `CMakeLists.txt` directly in Qt Creator, select a kit on the **Configure Project** screen, then use the play button to build and run. Build output is placed in a sibling folder next to the source directory.
+    </Tip>
+  </Tab>
+
+  <Tab title="vcpkg">
+    ## Prerequisites
+
+    1. Install [Visual Studio](https://visualstudio.microsoft.com/) with the **Desktop development with C++** workload.
+    2. Install [CMake](https://cmake.org/).
+    3. Install [Git](https://git-scm.com/).
+    4. Install [vcpkg](https://vcpkg.io/):
+
+       ```powershell
+       git clone https://github.com/Microsoft/vcpkg.git
+       cd vcpkg
+       .\bootstrap-vcpkg.bat
+       .\vcpkg integrate install
+       .\vcpkg integrate powershell
+       cd ..
+       ```
+
+    5. Configure required environment variables:
+
+       ```cmd
+       setx VCPKG_DEFAULT_TRIPLET x64-windows
+       setx VCPKG_ROOT <path-to-vcpkg>
+       setx PATH "%PATH%;<path-to-vcpkg>"
+       ```
+
+       See the [vcpkg environment documentation](https://learn.microsoft.com/en-gb/vcpkg/users/config-environment) for full details.
+
+    6. Restart your computer to ensure all environment variables are applied.
+
+    ## Build steps
+
+    <Steps>
+      <Step title="Clone the repository">
+        ```powershell
+        git clone --recurse-submodules https://github.com/Chatterino/chatterino2.git
+        cd chatterino2
+        ```
+      </Step>
+      <Step title="Install dependencies via vcpkg">
+        ```powershell
+        vcpkg install
+        ```
+      </Step>
+      <Step title="Configure with CMake">
+        In PowerShell:
+
+        ```powershell
+        cmake -B build -DCMAKE_TOOLCHAIN_FILE="$Env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+        ```
+
+        In CMD, use `%VCPKG_ROOT%` instead:
+
+        ```cmd
+        cmake -B build -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake"
+        ```
+
+        To enable Lua plugin support, append `-DCHATTERINO_PLUGINS=ON` to the `cmake -B build` command.
+      </Step>
+      <Step title="Build the project">
+        ```powershell
+        cd build
+        cmake --build . --parallel 4 --config Release
+        ```
+
+        Replace `4` with the number of CPU threads you want to use.
+      </Step>
+      <Step title="Run the binary">
+        ```powershell
+        .\bin\chatterino2.exe
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+---
+
+<Note>
+  To run Chatterino on a machine without the development tools installed, the **Visual C++ Redistributable** must be present. Download it from [Microsoft](https://aka.ms/vs/17/release/vc_redist.x64.exe). If you see an error about `MSVCR120.dll missing`, also install the [VC++ 2013 Redistributable](https://download.microsoft.com/download/2/E/6/2E61CFA4-993B-4DD4-91DA-3737CD5CD6E3/vcredist_x64.exe).
+</Note>

@@ -1,0 +1,114 @@
+{
+  "projectType": "general",
+  "projectName": "Chatterino 2",
+  "projectDescription": "A feature-rich, multi-platform chat client for Twitch.tv with support for third-party emotes, plugins, moderation tools, and highly customizable layouts.",
+  "theme": "almond",
+  "primaryColor": "#9146FF",
+  "lightColor": "#B98CFF",
+  "darkColor": "#6230CC",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/splits-and-tabs",
+              "features/emotes",
+              "features/highlights-and-filters",
+              "features/moderation",
+              "features/commands-and-hotkeys",
+              "features/notifications"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/accounts",
+              "configuration/appearance",
+              "configuration/chat-settings",
+              "configuration/logging",
+              "configuration/themes"
+            ]
+          },
+          {
+            "group": "Plugins",
+            "pages": [
+              "plugins/overview",
+              "plugins/getting-started",
+              "plugins/permissions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer",
+        "groups": [
+          {
+            "group": "Building",
+            "pages": [
+              "dev/building-linux",
+              "dev/building-windows",
+              "dev/building-macos"
+            ]
+          },
+          {
+            "group": "Plugin API",
+            "pages": [
+              "dev/api/overview",
+              "dev/api/channel",
+              "dev/api/http",
+              "dev/api/websocket",
+              "dev/api/messages"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "dev/contributing",
+              "dev/code-style"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-split and multi-tab chat layout for simultaneous channel viewing",
+    "Third-party emote support: BTTV, FrankerFaceZ, 7TV, and Twitch emotes",
+    "Configurable highlights with colors, sounds, and notification badges",
+    "Custom message filters using a rich expression language",
+    "Lua plugin system with HTTP, WebSocket, and channel API access",
+    "Built-in moderation tools (timeouts, bans, AutoMod integration)",
+    "Custom commands and fully configurable hotkeys",
+    "Chat logging with configurable log directory",
+    "Custom theme support via JSON theme files",
+    "Browser extension integration for live viewer overlay",
+    "Spell check, nickname mapping, and streamer mode"
+  ],
+  "publicApiSurface": [
+    "c2.log(level, args...)",
+    "c2.register_command(name, handler)",
+    "c2.register_callback(eventType, handler)",
+    "c2.current_account()",
+    "c2.Channel.by_name(name)",
+    "c2.Channel.by_twitch_id(id)",
+    "Channel:send_message(message)",
+    "Channel:add_system_message(message)",
+    "Channel:add_message(message)",
+    "Channel:message_snapshot(n_items)",
+    "c2.HTTPRequest.create(method, url)",
+    "c2.WebSocket.new(url, options)",
+    "c2.Message.new(data)",
+    "require('chatterino.json')"
+  ]
+}

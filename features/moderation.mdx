@@ -1,0 +1,165 @@
+---
+title: "Moderation"
+description: "Built-in tools for chat moderation"
+---
+
+Chatterino provides a full suite of moderation tools that integrate directly into the chat view. Moderators and broadcasters can act on messages without switching to the Twitch dashboard.
+
+<Note>
+Full moderation features — timeout/ban overlays, AutoMod controls, and mode commands — require that your Twitch account is a **moderator or broadcaster** in the channel you are moderating. Some commands are broadcaster-only.
+</Note>
+
+## Moderation Button Overlay
+
+Hover over any message to reveal an inline row of moderation buttons on the right side of the message. No need to open a separate panel.
+
+<CardGroup cols={2}>
+  <Card title="Timeout buttons" icon="clock">
+    Quick-timeout the user for preset durations: **1 second**, **1 minute**, **10 minutes**, or **1 hour**. A custom duration input is also available.
+  </Card>
+  <Card title="Ban button" icon="ban">
+    Permanently ban the user from the channel with a single click. A confirmation prompt appears before the ban is applied.
+  </Card>
+</CardGroup>
+
+To enable the moderation overlay, activate **Moderation Mode** for the split:
+- Right-click the split header and toggle **Enable moderation mode**, or
+- Use the **Set moderation mode** hotkey action (Split category).
+
+## Quick Timeout Options
+
+The default timeout preset buttons correspond to common moderation intervals:
+
+| Button | Duration | Typical use |
+|---|---|---|
+| 1s | 1 second | Purge a single message |
+| 60s | 1 minute | Brief cool-down |
+| 10m | 10 minutes | Repeated minor infractions |
+| 1h | 1 hour | Serious rule violations |
+| Custom | User-defined | Any duration in seconds |
+
+## Ban and Unban
+
+- **Ban**: click the ban button on a message, or type `/ban <username> [reason]` in the chat input.
+- **Unban**: type `/unban <username>` to lift a ban or active timeout.
+
+## AutoMod Integration
+
+When Twitch's AutoMod holds a message for review, Chatterino shows it inline in chat with **Approve** and **Deny** buttons. Moderators can act directly from the chat view without visiting the Twitch mod view.
+
+## Chat Mode Commands
+
+Moderators can change chat mode settings using slash commands or via the split header context menu.
+
+<Tabs>
+  <Tab title="Subscriber / Emote / Follower mode">
+
+| Command | Effect |
+|---|---|
+| `/subscribers` | Enable subscriber-only mode |
+| `/subscribersoff` | Disable subscriber-only mode |
+| `/emoteonly` | Enable emote-only mode |
+| `/emoteonlyoff` | Disable emote-only mode |
+| `/followers [duration]` | Enable follower-only mode (e.g. `/followers 10m`) |
+| `/followersoff` | Disable follower-only mode |
+
+  </Tab>
+  <Tab title="Slow mode">
+
+| Command | Effect |
+|---|---|
+| `/slow [seconds]` | Enable slow mode with optional delay (default 30s) |
+| `/slowoff` | Disable slow mode |
+
+When slow mode is active, a countdown timer appears in the input box showing when you can chat again (enable via **Settings → Chat → Show countdown on slow mode**).
+
+  </Tab>
+  <Tab title="Clear chat">
+
+| Command | Effect |
+|---|---|
+| `/clear` | Clear all messages from chat (mod/broadcaster only) |
+
+  </Tab>
+</Tabs>
+
+## Ban, Timeout, and Delete Commands
+
+```
+/ban <username> [reason]
+/unban <username>
+/timeout <username> <seconds> [reason]
+/untimeout <username>
+/delete <message-id>
+```
+
+## Monitor and Restrict (Moderators)
+
+Low-trust user management commands added in v2.5.5:
+
+| Command | Effect |
+|---|---|
+| `/monitor <username>` | Place a user in monitor mode (messages visible only to mods) |
+| `/unmonitor <username>` | Remove monitor status |
+| `/restrict <username>` | Restrict a user's chat privileges |
+| `/unrestrict <username>` | Remove restriction |
+
+## Warn (Moderators)
+
+```
+/warn <username> [reason]
+```
+
+Issues an official Twitch warning to the user. The warning is visible to the user in their chat interface.
+
+## Poll Commands (Broadcaster Only)
+
+```
+/poll
+/cancelpoll
+/endpoll
+```
+
+Start, cancel, or end a Twitch poll from within Chatterino. The `/poll` command opens an interactive creation flow.
+
+## Prediction Commands (Broadcaster Only)
+
+```
+/prediction
+/cancelprediction
+/lockprediction
+/completeprediction
+```
+
+Manage Twitch Predictions without leaving Chatterino.
+
+## Raid and Shoutout (Broadcaster / Mods)
+
+```
+/raid <channel>
+/unraid
+/shoutout <username>
+```
+
+Start or cancel a raid, or give a native Twitch shoutout to another streamer.
+
+## Shield Mode (Broadcaster / Mods)
+
+```
+/shieldmode on
+/shieldmode off
+```
+
+Activate or deactivate Twitch Shield Mode, which applies additional filters to protect the channel during targeted harassment events.
+
+## Commercial (Broadcaster Only)
+
+```
+/commercial <seconds>
+```
+
+Start a midroll ad break of the specified length (30, 60, 90, 120, 150, or 180 seconds).
+
+## Usercard
+
+Click any username in chat to open the **Usercard** panel. It shows the user's profile, follow and subscription dates, recent messages in this channel, and moderation action buttons (timeout, ban, unban). The usercard can be pinned to stay open with the **pin** hotkey action.

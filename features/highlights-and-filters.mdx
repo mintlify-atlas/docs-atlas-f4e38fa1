@@ -1,0 +1,202 @@
+---
+title: "Highlights & Filters"
+description: "Highlight important messages and filter out noise"
+---
+
+Chatterino gives you two complementary tools for managing the signal-to-noise ratio of busy chats: **highlights** draw attention to messages that matter, and **filters** hide messages you do not want to see.
+
+---
+
+## Highlights
+
+A highlight changes a message's background color, plays a sound, and optionally triggers a system notification when a matching message appears. Highlights work across all open splits simultaneously.
+
+### What Highlights Do
+
+When a message matches a highlight rule, Chatterino can:
+
+- Change the **background color** of the message row
+- Play a **notification sound** (built-in tones or a custom audio file)
+- Show a **system alert / badge notification** on the taskbar or dock
+- Add the message to the **Mentions** tab so you can review it later
+
+### Types of Highlight Rules
+
+<CardGroup cols={3}>
+  <Card title="Keyword / Phrase" icon="magnifying-glass">
+    Trigger on any message containing a specific word or phrase. Supports plain text, case-sensitive matching, and full regular expressions.
+  </Card>
+  <Card title="Username" icon="user">
+    Trigger whenever a specific user sends a message. Useful for tracking friends, VIPs, or known bots.
+  </Card>
+  <Card title="Badge" icon="certificate">
+    Trigger on messages from users who hold a specific badge — for example, all subscriber messages, moderator messages, VIP messages, or Twitch Staff.
+  </Card>
+</CardGroup>
+
+Your own username is automatically highlighted with a distinct color whenever someone mentions you.
+
+### Setting Up a Keyword Highlight
+
+<Steps>
+  <Step title="Open Settings">
+    Press <kbd>Ctrl</kbd>+<kbd>,</kbd> (or <kbd>Cmd</kbd>+<kbd>,</kbd> on macOS) to open the Settings dialog.
+  </Step>
+  <Step title="Go to the Highlighting tab">
+    Click **Highlighting** in the left sidebar.
+  </Step>
+  <Step title="Add a new rule">
+    Click the **+** button below the keyword highlights table to append a new row.
+  </Step>
+  <Step title="Enter a pattern">
+    Type the keyword, phrase, or regular expression you want to match. Toggle **Regex** to enable regex mode, and **Case-sensitive** if you need exact casing.
+  </Step>
+  <Step title="Configure notifications">
+    Check **Flash taskbar** to enable the alert notification, and **Play sound** to enable audio. Click the sound icon to pick a custom audio file.
+  </Step>
+  <Step title="Choose a highlight color">
+    Click the color swatch to open the color picker and select a background color for matching messages.
+  </Step>
+  <Step title="Save">
+    Close Settings — rules are saved automatically.
+  </Step>
+</Steps>
+
+### Highlight Colors and Sounds
+
+Each highlight rule has its own independent color and sound settings:
+
+- **Color**: any RGBA color. The default yellow is used if you do not change it.
+- **Sound**: choose from built-in notification tones, or point to a local audio file (WAV, MP3, OGG, etc.).
+- **Show in Mentions**: when enabled, matching messages appear in the dedicated Mentions tab as well as their original channel.
+
+A per-split toggle lets you mute highlight sounds for individual splits without disabling the rules entirely. Use the **Set highlight sounds** hotkey action (Split category) to toggle this quickly.
+
+### Badge-Based Highlights
+
+The **Badge Highlights** sub-tab lets you fire a highlight whenever a message is sent by a user holding a particular Twitch badge:
+
+| Badge | Example use |
+|---|---|
+| Subscriber | Color-code all subscriber messages |
+| Moderator | Track mod activity |
+| VIP | Highlight VIP chat contributions |
+| Broadcaster | Never miss broadcaster messages |
+| Twitch Staff / Admin | Know when Twitch staff are present |
+
+Badge highlights support the same color, sound, and mention options as keyword highlights.
+
+### Highlight Blacklist
+
+In the **Blacklist** sub-tab you can add usernames that should **never** trigger highlights — useful for excluding bots or high-volume chatters from your keyword rules.
+
+---
+
+## Filters
+
+Filters hide messages from a split's view when a message matches the filter expression. Unlike highlights, filters are applied **per-split**, so you can have a filtered view of one channel while keeping a full view of another.
+
+### What Filters Do
+
+A filter is a boolean expression evaluated against every incoming message. If the expression returns `true`, the message is **hidden** in the splits that have the filter applied. All messages remain in the channel's history — removing a filter instantly restores them.
+
+### Filter Expressions
+
+Filters are written as simple boolean expressions using dot-notation fields, comparison operators, and logical connectives.
+
+#### Available Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `author.name` | string | Sender's login name |
+| `author.color` | string | Sender's name color (hex) |
+| `author.badges` | list | Twitch badge names held by the sender |
+| `author.external_badges` | list | External (FFZ/BTTV) badge identifiers |
+| `author.subbed` | bool | `true` if the sender is a subscriber |
+| `author.sub_length` | int | Number of months subscribed |
+| `author.no_color` | bool | `true` if the sender has no custom color |
+| `author.user_id` | string | Sender's Twitch user ID |
+| `message.content` | string | Full message text |
+| `message.length` | int | Character count of the message |
+| `channel.name` | string | Channel login name |
+| `channel.live` | bool | `true` if the channel is currently live |
+| `flags.action` | bool | `/me` action message |
+| `flags.highlighted` | bool | Message matched a highlight rule |
+| `flags.sub_message` | bool | Sub/resub notification message |
+| `flags.system_message` | bool | System (server) message |
+| `flags.first_message` | bool | Sender's first-ever message in channel |
+| `flags.elevated_message` | bool | Hype Chat (paid highlight) message |
+| `flags.cheer_message` | bool | Bits/cheer message |
+| `flags.reply` | bool | Reply to another message |
+| `flags.automod` | bool | Held by AutoMod |
+| `flags.shared` | bool | Message from a shared-chat channel |
+| `bits.amount` | int | Bits amount (for cheer messages) |
+| `reward.title` | string | Channel point reward title |
+| `reward.cost` | int | Channel point reward cost |
+
+#### Operators
+
+| Operator | Meaning |
+|---|---|
+| `==`, `!=` | Equality / inequality |
+| `<`, `<=`, `>`, `>=` | Numeric comparison |
+| `&&` | Logical AND |
+| `\|\|` | Logical OR |
+| `!` | Logical NOT |
+| `contains` | String / list membership |
+| `startsWith`, `endsWith` | String prefix / suffix |
+| `match` | Regex match |
+
+#### Example Expressions
+
+Hide messages shorter than 3 characters (single-letter spam):
+
+```
+message.length < 3
+```
+
+Hide all system messages (joins, subs, raids, etc.):
+
+```
+flags.system_message
+```
+
+Hide messages from a specific user:
+
+```
+author.name == "somebotname"
+```
+
+Hide messages that are not from subscribers or moderators:
+
+```
+!(author.subbed || author.badges contains "moderator")
+```
+
+Show only messages that mention a keyword (inverted: hide those that do NOT match):
+
+```
+!(message.content contains "clip")
+```
+
+Hide external-badge bot messages:
+
+```
+author.external_badges contains "frankerfacez:bot"
+```
+
+### Creating and Applying Filters
+
+<Steps>
+  <Step title="Open the filter picker">
+    Right-click the split header and choose **Filters**, or use the **Pick filters** hotkey action bound in the Split category.
+  </Step>
+  <Step title="Create a new filter">
+    Click **Add filter** in the filter editor. Enter a name and type the boolean expression in the expression field. Chatterino validates the expression in real time and shows type errors inline.
+  </Step>
+  <Step title="Apply to a split">
+    Check the filter(s) you want active for the current split and click **Close**. The filter takes effect immediately.
+  </Step>
+</Steps>
+
+Filters are global objects — you create them once and apply them selectively to individual splits. The same filter can be active in some splits and inactive in others.

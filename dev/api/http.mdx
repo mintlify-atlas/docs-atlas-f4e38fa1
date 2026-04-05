@@ -1,0 +1,229 @@
+---
+title: "HTTP API"
+description: "Make HTTP requests from Lua plugins"
+---
+
+The HTTP API lets plugins make asynchronous HTTP requests to external services. Requests are non-blocking — you register callbacks for success and error, then call `execute()` to send the request.
+
+<Note>
+  HTTP requests require the `Network` permission in your plugin's `info.json`. See [Permissions](/plugins/permissions) for details.
+</Note>
+
+<Warning>
+  Always call `execute()` on every request you create. Not calling `execute()` leaks the callback functions and all their upvalues for the lifetime of the plugin.
+</Warning>
+
+## `HTTPMethod` enum
+
+| Value    | HTTP method |
+| -------- | ----------- |
+| `Get`    | GET         |
+| `Post`   | POST        |
+| `Put`    | PUT         |
+| `Delete` | DELETE      |
+| `Patch`  | PATCH       |
+
+The numeric values behind these names may change between Chatterino versions. Always refer to them by name.
+
+---
+
+## `HTTPRequest` class
+
+### `HTTPRequest.create(method, url)`
+
+Creates a new HTTP request. This is the only way to construct an `HTTPRequest`.
+
+<ParamField path="method" type="HTTPMethod" required>
+  The HTTP method. Use a `c2.HTTPMethod` value.
+</ParamField>
+
+<ParamField path="url" type="string" required>
+  A valid URL string, e.g. `"https://example.com/api/v1/data"`.
+</ParamField>
+
+<ResponseField name="returns" type="HTTPRequest">
+  The new request object.
+</ResponseField>
+
+```lua
+local req = c2.HTTPRequest.create(c2.HTTPMethod.Get, "https://example.com")
+req:on_success(function(res)
+    print(res:data())
+end)
+req:execute()
+```
+
+### `HTTPRequest:on_success(callback)`
+
+Sets the callback to invoke when the request succeeds. The callback receives one `HTTPResponse` argument.
+
+<ParamField path="callback" type="function" required>
+  A function that takes a single `HTTPResponse` parameter.
+</ParamField>
+
+### `HTTPRequest:on_error(callback)`
+
+Sets the callback to invoke when the request fails. The callback receives one `HTTPResponse` argument. Check `HTTPResponse:error()` inside the callback to see why it failed.
+
+<ParamField path="callback" type="function" required>
+  A function that takes a single `HTTPResponse` parameter.
+</ParamField>
+
+### `HTTPRequest:finally(callback)`
+
+Sets a callback that is always called after either the success or error callback completes. The callback receives no arguments.
+
+<ParamField path="callback" type="function" required>
+  A function with no parameters.
+</ParamField>
+
+### `HTTPRequest:set_timeout(millis)`
+
+Sets the request timeout. If the request takes longer than this, the error callback is called.
+
+<ParamField path="millis" type="number" required>
+  Timeout duration in milliseconds.
+</ParamField>
+
+### `HTTPRequest:set_payload(data)`
+
+Sets the request body. Use this for POST/PUT/PATCH requests.
+
+<ParamField path="data" type="string" required>
+  The raw request body as a string.
+</ParamField>
+
+### `HTTPRequest:set_header(name, value)`
+
+Adds or overwrites a request header. Both arguments are converted to strings if they are not already.
+
+<ParamField path="name" type="string" required>
+  The header name, e.g. `"Content-Type"`.
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  The header value.
+</ParamField>
+
+### `HTTPRequest:execute()`
+
+Sends the request. The success, error, and finally callbacks are invoked asynchronously once the request completes. This method returns nothing.
+
+---
+
+## `HTTPResponse` class
+
+Received inside `on_success` and `on_error` callbacks.
+
+### `HTTPResponse:data()`
+
+Returns the response body as a string. Usually UTF-8 encoded, but may be arbitrary binary data.
+
+<ResponseField name="returns" type="string">
+  The raw response body.
+</ResponseField>
+
+### `HTTPResponse:status()`
+
+Returns the HTTP status code, or `nil` if the request failed before a response was received (e.g. connection refused).
+
+<ResponseField name="returns" type="number | nil">
+  HTTP status code such as `200`, `404`, or `nil` on connection error.
+</ResponseField>
+
+### `HTTPResponse:error()`
+
+Returns a human-readable description of the error. Only meaningful when called inside `on_error`.
+
+<ResponseField name="returns" type="string">
+  Error description such as `"ConnectionRefusedError"` or `"401"`.
+</ResponseField>
+
+---
+
+## Examples
+
+<Tabs>
+  <Tab title="GET request">
+    ```lua
+    local req = c2.HTTPRequest.create(c2.HTTPMethod.Get, "https://example.com")
+
+    req:on_success(function(res)
+        print("Status:", res:status())
+        print("Body:", res:data())
+    end)
+
+    req:on_error(function(res)
+        print("Error:", res:error())
+    end)
+
+    req:execute()
+    ```
+  </Tab>
+  <Tab title="POST request">
+    ```lua
+    local url = "http://localhost:8080/thing"
+    local request = c2.HTTPRequest.create(c2.HTTPMethod.Post, url)
+
+    request:set_timeout(1000)
+    request:set_payload("TEST!")
+    request:set_header("X-Test", "Testing!")
+    request:set_header("Content-Type", "text/plain")
+
+    request:on_success(function(res)
+        print("Success!")
+        print(res:status())
+        -- print(res:data())
+    end)
+
+    request:on_error(function(res)
+        print("Error!")
+        print(res:status())
+        print(res:error())
+    end)
+
+    request:finally(function()
+        print("Finally")
+    end)
+
+    request:execute()
+
+    -- On success this prints:
+    --   Success!
+    --   200
+    --   Finally
+
+    -- On failure this prints:
+    --   Error!
+    --   nil
+    --   ConnectionRefusedError
+    --   Finally
+    ```
+  </Tab>
+  <Tab title="JSON API call">
+    ```lua
+    local json = require("chatterino.json")
+
+    local req = c2.HTTPRequest.create(
+        c2.HTTPMethod.Get,
+        "https://api.example.com/users/me"
+    )
+    req:set_header("Authorization", "Bearer " .. MY_TOKEN)
+
+    req:on_success(function(res)
+        local ok, data = pcall(json.parse, res:data())
+        if not ok then
+            print("Failed to parse JSON:", data)
+            return
+        end
+        print("User:", data.login)
+    end)
+
+    req:on_error(function(res)
+        print("Request failed:", res:error())
+    end)
+
+    req:execute()
+    ```
+  </Tab>
+</Tabs>

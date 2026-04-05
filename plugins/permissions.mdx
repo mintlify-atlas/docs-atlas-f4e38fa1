@@ -1,0 +1,161 @@
+---
+title: "Plugin permissions"
+description: "Controlling what plugins can access"
+---
+
+Chatterino uses a permissions system to limit what plugins can do. A plugin declares the permissions it needs in `info.json`, and Chatterino enforces those limits at runtime. Calling a function that requires a permission your plugin has not declared results in an error.
+
+<Note>
+  Most plugin functions do not require any permissions. Permissions are only needed for filesystem access and outbound network requests.
+</Note>
+
+## Available permissions
+
+### FilesystemRead
+
+Allows the plugin to read files from its `data/` subdirectory.
+
+Functions that require this permission:
+
+- `io.open(filename, "r")` — open a file for reading
+- `io.input(filename)` — set the default input file by name
+- `io.lines(filename, ...)` — iterate over lines in a file by name
+
+**Example `info.json`:**
+
+```json info.json
+{
+  "name": "My Plugin",
+  "description": "A plugin that reads a config file",
+  "authors": ["YourName"],
+  "version": "0.1.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "type": "FilesystemRead"
+    }
+  ]
+}
+```
+
+### FilesystemWrite
+
+Allows the plugin to write files and create new files in its `data/` subdirectory.
+
+Functions that require this permission:
+
+| Mode   | Description                                      |
+| ------ | ------------------------------------------------ |
+| `w`    | Open for writing, truncating the file            |
+| `a`    | Open for appending, creating the file if needed  |
+| `r+`   | Open for reading and writing                     |
+| `w+`   | Open for reading and writing, truncating         |
+| `a+`   | Open for reading and appending                   |
+
+All of these are used via `io.open(filename, mode)`. Appending `b` to the mode (e.g. `"wb"`) opens the file in binary mode — the same permission applies.
+
+`io.output(filename)` also requires `FilesystemWrite`.
+
+**Example `info.json`:**
+
+```json info.json
+{
+  "name": "My Plugin",
+  "description": "A plugin that writes a log file",
+  "authors": ["YourName"],
+  "version": "0.1.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "type": "FilesystemWrite"
+    }
+  ]
+}
+```
+
+### Network
+
+Allows the plugin to send HTTP requests using `c2.HTTPRequest`.
+
+<Warning>
+  Network requests are sent to external servers. If you install a third-party plugin, review its code carefully before granting the `Network` permission — the plugin can make outbound requests to any URL on your behalf.
+</Warning>
+
+**Example `info.json`:**
+
+```json info.json
+{
+  "name": "My Plugin",
+  "description": "A plugin that calls an external API",
+  "authors": ["YourName"],
+  "version": "0.1.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "type": "Network"
+    }
+  ]
+}
+```
+
+**Example usage:**
+
+```lua init.lua
+local req = c2.HTTPRequest.create(c2.HTTPMethod.Get, "https://example.com/api")
+req:on_success(function(res)
+    c2.log(c2.LogLevel.Info, "Response:", res:data())
+end)
+req:on_error(function(res)
+    c2.log(c2.LogLevel.Warning, "Request failed:", res:error())
+end)
+req:execute()
+```
+
+## Full example with all permissions
+
+```json info.json
+{
+  "$schema": "https://raw.githubusercontent.com/Chatterino/chatterino2/master/docs/plugin-info.schema.json",
+  "name": "My Plugin",
+  "description": "A plugin that uses filesystem and network access",
+  "authors": ["YourName"],
+  "homepage": "https://github.com/you/your-plugin",
+  "tags": ["example"],
+  "version": "0.1.0",
+  "license": "MIT",
+  "permissions": [
+    {
+      "type": "FilesystemRead"
+    },
+    {
+      "type": "FilesystemWrite"
+    },
+    {
+      "type": "Network"
+    }
+  ]
+}
+```
+
+## Filesystem sandboxing
+
+<Info>
+  All filesystem access is sandboxed to the plugin's `data/` subdirectory. You cannot read or write files outside of this directory, regardless of the path you pass to `io.open()`. Attempting to access a path outside `data/` will result in an error.
+</Info>
+
+The `data/` directory is located at:
+
+```
+Plugins/
+└── my_plugin/
+    └── data/
+        └── your files go here
+```
+
+## Permission enforcement
+
+Permissions are enforced at the call site. If your plugin calls a function that requires a permission it has not declared, Chatterino raises a Lua error immediately. This means:
+
+- You will see an error in the Chatterino log if a permission is missing
+- The function will not execute — no partial side effects occur
+- Adding the required permission to `info.json` and reloading the plugin resolves the error

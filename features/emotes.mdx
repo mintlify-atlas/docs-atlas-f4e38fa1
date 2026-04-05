@@ -1,0 +1,88 @@
+---
+title: "Emotes"
+description: "Third-party and native Twitch emote support"
+---
+
+Chatterino renders emotes from multiple providers inline in chat, exactly as viewers with browser extensions would see them. This includes animated emotes, zero-width overlay emotes, and the full Unicode emoji set.
+
+## Emote Providers
+
+<CardGroup cols={2}>
+  <Card title="Twitch" icon="twitch">
+    Native Twitch emotes: global emotes, subscriber emotes, Bits tier emotes, and channel point reward emotes. Always enabled — no configuration required.
+  </Card>
+  <Card title="BetterTTV (BTTV)" icon="image">
+    Global and channel-specific emotes from BetterTTV, including animated GIF and WebP emotes. Supports zero-width emotes and BTTV Pro subscriber badges.
+  </Card>
+  <Card title="FrankerFaceZ (FFZ)" icon="image">
+    Global and channel-specific emotes from FrankerFaceZ, including animated emotes and FFZ bot badges.
+  </Card>
+  <Card title="7TV" icon="image">
+    Global and channel-specific emotes from 7TV, including high-quality animated WebP emotes and zero-width emotes. Live updates via WebSocket keep the emote list current without a restart.
+  </Card>
+</CardGroup>
+
+<Note>
+Third-party emotes (BTTV, FFZ, 7TV) must be configured by the channel broadcaster using the respective browser extension or dashboard. If a channel has no third-party emotes set up, only Twitch-native emotes will appear in that channel's split.
+</Note>
+
+## Enabling Emote Providers
+
+Each provider can be toggled independently in **Settings → General** under the **Emotes** section:
+
+| Setting | Provider |
+|---|---|
+| Enable BetterTTV emotes | BTTV global + channel emotes |
+| Enable FrankerFaceZ emotes | FFZ global + channel emotes |
+| Enable 7TV emotes | 7TV global + channel emotes |
+
+Twitch emotes are always active and have no toggle.
+
+## Global vs. Channel-Specific Emotes
+
+- **Global emotes** are available in every channel. For example, global BTTV emotes like `pepeHands` work anywhere.
+- **Channel-specific emotes** are only active in the split for that channel. A subscriber emote or channel BTTV emote will render in that channel's chat but appear as plain text elsewhere.
+
+Chatterino fetches channel emotes automatically when you open a split and reloads them periodically. You can force a reload with the **Reload emotes** hotkey action (bound in **Settings → Keyboard Shortcuts**, Split category).
+
+## Animated Emotes
+
+BTTV and 7TV support animated emotes in GIF and WebP formats. Chatterino renders these animations inline in chat. If you find animations distracting, you can disable them in **Settings → General → Emotes** by toggling **Enable animated emotes**.
+
+## Emoji Support
+
+Chatterino ships with a full Unicode emoji set (updated to Unicode 17.0 as of v2.5.5). Emoji render inline using the bundled image set, consistent across all operating systems.
+
+Use the **emoji picker** to browse and insert emoji:
+
+<Steps>
+  <Step title="Open the emoji picker">
+    Click the emoji / smiley face button at the right side of the message input box. The picker opens as a floating panel.
+  </Step>
+  <Step title="Browse or search">
+    Scroll through emoji by category, or type in the search box at the top to filter by name. As of v2.5.5, emoji are organised into named categories.
+  </Step>
+  <Step title="Insert an emoji">
+    Click any emoji to insert it at the cursor position in your message input.
+  </Step>
+</Steps>
+
+## Emote Picker
+
+The emote picker lets you browse all emotes available in the current channel:
+
+1. Click the **emote button** (smiley face) in the message input, or press the **Open emotes list** hotkey (<kbd>Ctrl</kbd>+<kbd>E</kbd> by default).
+2. The picker shows emotes grouped by provider (Twitch, BTTV, FFZ, 7TV) and type (global, channel, subscriber).
+3. Hover an emote to see its name. Click to insert it into your message.
+
+## Tab-Completion
+
+Start typing an emote name in the message input and press <kbd>Tab</kbd> to auto-complete. Chatterino searches across all enabled providers:
+
+- Type `pog` and press <kbd>Tab</kbd> to cycle through matching emotes like `PogChamp`, `PogBones`, etc.
+- Prefix your query with `:~` to search only **zero-width emotes** — useful when stacking overlay emotes.
+- Tab-completion also works for usernames (prefix with `@`) and slash commands.
+
+<Tip>
+Emote names are case-sensitive on most providers. If tab-completion does not find what you expect, check the exact casing using the emote picker.
+</Tip>

@@ -1,0 +1,149 @@
+---
+title: "Getting started with plugins"
+description: "Create your first Chatterino plugin"
+---
+
+This guide walks you through creating a plugin that registers a custom `/shout` command. By the end you will have a working plugin you can load in Chatterino.
+
+## Plugin directory structure
+
+Each plugin is a subdirectory inside the `Plugins` folder. The directory name becomes the plugin's internal identifier.
+
+```
+Plugins/
+└── my_plugin/
+    ├── init.lua
+    ├── info.json
+    └── data/
+```
+
+| File / directory | Purpose                                                                   |
+| ---------------- | ------------------------------------------------------------------------- |
+| `init.lua`       | Entry point — loaded when the plugin is enabled                          |
+| `info.json`      | Plugin metadata: name, version, authors, license, and permissions        |
+| `data/`          | Writable directory for configs and persistent data (sandboxed)           |
+
+## Create your first plugin
+
+<Steps>
+  <Step title="Create the plugin directory">
+    Inside the Chatterino `Plugins` folder, create a new subdirectory for your plugin:
+
+    ```
+    Plugins/
+    └── my_plugin/
+    ```
+
+    The folder name is your plugin's internal ID. Use lowercase letters, digits, and underscores.
+  </Step>
+
+  <Step title="Create info.json">
+    Create `info.json` inside your plugin directory. This file tells Chatterino about your plugin.
+
+    ```json info.json
+    {
+      "$schema": "https://raw.githubusercontent.com/Chatterino/chatterino2/master/docs/plugin-info.schema.json",
+      "name": "My Plugin",
+      "description": "My first Chatterino plugin",
+      "authors": ["YourName"],
+      "homepage": "https://github.com/you/your-plugin",
+      "tags": ["example"],
+      "version": "0.0.1",
+      "license": "MIT",
+      "permissions": []
+    }
+    ```
+
+    The `version` field must be [semver 2.0](https://semver.org/) compliant. The `$schema` field is optional but enables editor autocompletion and validation.
+
+    Required fields: `name`, `description`, `authors`, `version`, `license`.
+  </Step>
+
+  <Step title="Create init.lua">
+    Create `init.lua` in the same directory. This file is the entry point for your plugin. The example below registers a `/shout` command that uppercases everything after the command name and sends it to chat:
+
+    ```lua init.lua
+    function cmd_shout(ctx)
+        table.remove(ctx.words, 1)
+        local output = table.concat(ctx.words, " ")
+        ctx.channel:send_message(string.upper(output))
+    end
+
+    c2.register_command("/shout", cmd_shout)
+    ```
+
+    The `ctx` table passed to every command handler contains:
+
+    - `ctx.words` — a table of whitespace-separated tokens, where `ctx.words[1]` is the command name itself (e.g. `"/shout"`)
+    - `ctx.channel` — the `Channel` object for the channel the command was run in
+
+    `c2.register_command` returns `true` on success, or `false` if a command with that name already exists.
+  </Step>
+
+  <Step title="Enable the plugin in Chatterino">
+    Open Chatterino and navigate to **Settings → Plugins**. Your plugin should appear in the list. Toggle it on.
+
+    If the plugin does not appear, double-check that `info.json` is valid JSON and that `init.lua` is present in the same directory.
+  </Step>
+
+  <Step title="Test the command in chat">
+    Open any channel and type:
+
+    ```
+    /shout hello world
+    ```
+
+    Chatterino will send `HELLO WORLD` to chat.
+  </Step>
+</Steps>
+
+## Loading other files
+
+Use `require()` to split your plugin across multiple Lua files. Chatterino's `require` differs from standard Lua in a few ways:
+
+- The dynamic library searcher is disabled — you cannot load `.so` or `.dll` files
+- `package.path` is not used; instead, Chatterino searches relative to the currently executing file, then relative to the plugin root directory
+- Files inside the `data/` subdirectory cannot be loaded with `require`
+- Binary chunks are never loaded
+
+Dots in module names are converted to path separators:
+
+```lua
+require("stuff")      -- loads Plugins/my_plugin/stuff.lua
+require("dir.module") -- loads Plugins/my_plugin/dir/module.lua
+```
+
+## Logging
+
+Use `c2.log()` to write messages to the Chatterino log. This is useful for debugging.
+
+```lua
+c2.log(c2.LogLevel.Debug, "plugin loaded")
+c2.log(c2.LogLevel.Warning, "something unexpected happened")
+c2.log(c2.LogLevel.Info, "value is:", tostring(some_value))
+```
+
+Available log levels (in `c2.LogLevel`):
+
+| Level      | When to use                                   |
+| ---------- | --------------------------------------------- |
+| `Debug`    | Verbose output for development                |
+| `Info`     | General informational messages                |
+| `Warning`  | Unexpected but recoverable situations         |
+| `Critical` | Serious errors                                |
+
+`print()` is equivalent to `c2.log(c2.LogLevel.Debug, ...)`.
+
+## Type safety options
+
+### LuaLS type definitions
+
+Type definitions for the [Lua Language Server](https://github.com/LuaLS/lua-language-server) are generated from the Chatterino C++ headers and available in the [`/lua-meta` directory](https://github.com/Chatterino/chatterino2/tree/master/docs/lua-meta) of the repository. Add this directory to your LuaLS workspace to get autocompletion and inline documentation.
+
+### TypeScript-to-Lua
+
+If you prefer static typing, you can write plugins in TypeScript and compile them with [TypeScriptToLua](https://typescripttolua.github.io). A `chatterino.d.ts` type declaration file is available in the [`docs/` directory](https://github.com/Chatterino/chatterino2/tree/master/docs) of the repository. Be aware that TypeScript-to-Lua can make runtime debugging harder.
+
+<Tip>
+  Chatterino includes a Lua REPL (accessible via the `PluginRepl` debug feature in development builds) that lets you evaluate expressions interactively. This is useful for quickly testing API calls without reloading your plugin.
+</Tip>

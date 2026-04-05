@@ -1,0 +1,114 @@
+---
+title: "Installation"
+description: "Download and install Chatterino 2 on Windows, macOS, or Linux."
+---
+
+## Download and install
+
+<Tabs>
+  <Tab title="Windows">
+    ### Stable release
+
+    Download the latest installer from [chatterino.com](https://chatterino.com). Run the `.exe` installer and follow the on-screen prompts.
+
+    ### Chocolatey
+
+    If you use [Chocolatey](https://chocolatey.org), install Chatterino from the command line:
+
+    ```powershell
+    choco install chatterino
+    ```
+
+    ### Nightly builds
+
+    Nightly builds are published automatically from the `master` branch and include the latest unreleased changes.
+
+    Download from the [nightly-build GitHub release](https://github.com/Chatterino/chatterino2/releases/tag/nightly-build).
+
+    <Note>
+      Nightly builds on Windows require the [Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe). Install it if Chatterino fails to launch. If you see an error about `MSVCR120.dll`, also install the [VC++ 2013 Redistributable](https://download.microsoft.com/download/2/E/6/2E61CFA4-993B-4DD4-91DA-3737CD5CD6E3/vcredist_x64.exe).
+    </Note>
+  </Tab>
+
+  <Tab title="macOS">
+    ### Stable release
+
+    Download the latest `.dmg` from [chatterino.com](https://chatterino.com). Open the disk image, drag Chatterino into your Applications folder, and launch it from there.
+
+    Chatterino supports both Intel and Apple Silicon Macs (macOS 13 and later).
+
+    ### Nightly builds
+
+    Download the latest macOS nightly from the [nightly-build GitHub release](https://github.com/Chatterino/chatterino2/releases/tag/nightly-build).
+
+    <Info>
+      If macOS blocks the app because it is from an unidentified developer, right-click the app in Finder and choose **Open** to bypass the Gatekeeper prompt.
+    </Info>
+  </Tab>
+
+  <Tab title="Linux">
+    ### Flatpak (recommended)
+
+    The Flatpak package works on any Linux distribution that supports Flatpak and is available on [Flathub](https://flathub.org/apps/details/com.chatterino.chatterino).
+
+    ```bash
+    flatpak install flathub com.chatterino.chatterino
+    ```
+
+    Launch it with:
+
+    ```bash
+    flatpak run com.chatterino.chatterino
+    ```
+
+    ### AppImage
+
+    A portable AppImage is available on the [releases page](https://github.com/Chatterino/chatterino2/releases). Download it, make it executable, and run it directly — no installation required.
+
+    ```bash
+    chmod +x Chatterino-x86_64.AppImage
+    ./Chatterino-x86_64.AppImage
+    ```
+
+    ### Distro packages
+
+    Chatterino 2 is available in the package repositories of several distributions:
+
+    | Distribution | Package |
+    |---|---|
+    | Arch Linux (AUR) | `chatterino2-git` |
+
+    Check your distribution's package manager or the [Chatterino wiki](https://wiki.chatterino.com) for additional packaging options.
+
+    ### Nightly builds
+
+    Linux nightly builds are published to the [nightly-build GitHub release](https://github.com/Chatterino/chatterino2/releases/tag/nightly-build).
+  </Tab>
+</Tabs>
+
+## System requirements
+
+| Requirement | Details |
+|---|---|
+| Qt | Qt 6 (minimum Qt 5.15.2 for source builds) |
+| Windows runtime | Visual C++ Redistributable (see note below) |
+| macOS | macOS 13 or later |
+| Linux | Any distribution with glibc support, or use the Flatpak |
+
+<Note>
+  Windows users who download the portable or nightly ZIP release (rather than the installer) must install the [Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) separately. The standard installer handles this automatically.
+</Note>
+
+## About nightly builds
+
+Nightly builds are generated automatically from the latest `master` branch commit. They include features and fixes not yet in a stable release, but may also include bugs.
+
+<Warning>
+  Nightly builds are not recommended for production or streaming use unless you need a specific recent fix. Stick to stable releases for the best experience.
+</Warning>
+
+## Next step
+
+<Card title="Quick start" icon="rocket" href="/quickstart">
+  Log in with your Twitch account and start chatting in minutes.
+</Card>

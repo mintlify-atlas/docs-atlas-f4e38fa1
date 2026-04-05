@@ -1,0 +1,463 @@
+---
+title: "Channel API"
+description: "Interact with Twitch channels from Lua plugins"
+---
+
+The `Channel` class represents an open channel split in Chatterino. A `Channel` object does not keep the channel open — if the user closes the last split for that channel, the object expires. Always check `Channel:is_valid()` before calling other methods.
+
+<Note>
+  Some methods are only valid for actual Twitch chatrooms (`ChannelType.Twitch`). Using Twitch-specific methods on non-Twitch channels or on special channels (like Mentions) raises an error. Use `Channel:get_type()` instead of `Channel:is_twitch_channel()` when you need to distinguish real chatrooms from special channels.
+</Note>
+
+## `Channel` class
+
+### Static methods
+
+#### `Channel.by_name(name)`
+
+Finds an open channel by name. Returns the `Channel` or `nil` if no split with that channel is currently open.
+
+The following special channel names are also recognized and treated as Twitch channels:
+
+- `/whispers`
+- `/mentions`
+- `/watching`
+- `/live`
+- `/automod`
+
+<ParamField path="name" type="string" required>
+  The lowercase login name of the channel, or a special channel name.
+</ParamField>
+
+<ResponseField name="returns" type="Channel | nil">
+  The channel, or `nil` if not open.
+</ResponseField>
+
+```lua
+local pajladas = c2.Channel.by_name("pajlada")
+if pajladas then
+    pajladas:add_system_message("Hello!")
+end
+```
+
+#### `Channel.by_twitch_id(id)`
+
+Finds an open channel by the Twitch user ID of the channel owner.
+
+<ParamField path="id" type="string" required>
+  The string representation of the Twitch user ID.
+</ParamField>
+
+<ResponseField name="returns" type="Channel | nil">
+  The channel, or `nil` if not open.
+</ResponseField>
+
+```lua
+local pajladas = c2.Channel.by_twitch_id("11148817")
+```
+
+### Instance methods
+
+#### `Channel:is_valid()`
+
+Returns `true` if the channel is still open. You must call this before using any other method if you stored the channel object across multiple callbacks or events.
+
+<ResponseField name="returns" type="boolean">
+  `false` if the channel has been closed since the object was created.
+</ResponseField>
+
+#### `Channel:get_name()`
+
+Returns the channel's name. On Twitch this is the lowercase login name of the channel owner. On IRC this is the normalized channel name.
+
+<ResponseField name="returns" type="string">
+  The channel name.
+</ResponseField>
+
+```lua
+local ch = c2.Channel.by_name("pajlada")
+print(ch:get_name())  -- "pajlada"
+```
+
+#### `Channel:get_type()`
+
+Returns the channel's type as a `ChannelType` enum value.
+
+<ResponseField name="returns" type="ChannelType">
+  One of the `c2.ChannelType` values.
+</ResponseField>
+
+#### `Channel:get_display_name()`
+
+Returns the channel owner's display name. This may contain non-lowercase or non-ASCII characters.
+
+<ResponseField name="returns" type="string">
+  The display name.
+</ResponseField>
+
+```lua
+local ch = c2.Channel.by_name("saddummy")
+print(ch:get_display_name())  -- "서새봄냥"
+```
+
+#### `Channel:on_display_name_changed(cb)`
+
+Registers a callback that fires whenever the channel's display name changes. The callback receives no arguments; call `Channel:get_display_name()` inside it to read the new value.
+
+<ParamField path="cb" type="function" required>
+  A function with no parameters.
+</ParamField>
+
+<ResponseField name="returns" type="ConnectionHandle">
+  A handle you can use to disconnect or block the callback.
+</ResponseField>
+
+#### `Channel:send_message(message[, execute_commands])`
+
+Sends a message to the channel. If `execute_commands` is `false` or omitted, client-side commands (user commands, Twitch commands except `/me`) are not processed — they are sent literally to the server.
+
+<ParamField path="message" type="string" required>
+  The message text to send.
+</ParamField>
+
+<ParamField path="execute_commands" type="boolean">
+  When `true`, client-side commands are processed. Defaults to `false`.
+</ParamField>
+
+```lua
+-- times out @Mm2PL (execute_commands = true processes /timeout)
+pajladas:send_message("/timeout mm2pl 1s test", true)
+
+-- sends the text literally — Twitch returns "Unknown command"
+pajladas:send_message("/timeout mm2pl 1s test")
+
+-- build a shout command
+c2.register_command("/shout", function(ctx)
+    table.remove(ctx.words, 1)
+    local output = table.concat(ctx.words, " ")
+    ctx.channel:send_message(string.upper(output))
+end)
+```
+
+<Note>
+  It is possible to trigger your own Lua command from `send_message`, which can cause an infinite loop.
+</Note>
+
+#### `Channel:add_system_message(message)`
+
+Adds a plain system message to the channel view. This message is displayed locally only — it is not sent to Twitch.
+
+<ParamField path="message" type="string" required>
+  The text to display as a system message.
+</ParamField>
+
+```lua
+pajladas:add_system_message("Hello, world!")
+```
+
+#### `Channel:add_message(message[, context[, override_flags]])`
+
+Adds a rich `Message` object to the channel. See the [Messages API](/dev/api/messages) for how to create messages.
+
+<ParamField path="message" type="Message" required>
+  The message to add.
+</ParamField>
+
+<ParamField path="context" type="MessageContext">
+  Optional message context (`c2.MessageContext.Original` or `c2.MessageContext.Repost`).
+</ParamField>
+
+<ParamField path="override_flags" type="MessageFlag | nil">
+  Optional flags to override the message's own flags.
+</ParamField>
+
+```lua
+channel:add_message(c2.Message.new({
+    id = "myplugin-1234",
+    elements = {
+        {
+            type = "text",
+            text = "Hello, World!",
+        }
+    }
+}))
+```
+
+#### `Channel:is_twitch_channel()`
+
+Returns `true` if the channel's type name has the `Twitch` prefix. This includes special channels like Mentions. Use `Channel:get_type() == c2.ChannelType.Twitch` if you need a real chatroom.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `Channel:get_room_modes()`
+
+Returns a `RoomModes` object describing the channel's active room modes.
+
+<ResponseField name="returns" type="RoomModes" />
+
+#### `Channel:get_stream_status()`
+
+Returns a `StreamStatus` object with information about the channel's live stream.
+
+<ResponseField name="returns" type="StreamStatus" />
+
+#### `Channel:get_twitch_id()`
+
+Returns the Twitch user ID of the channel owner as a string.
+
+<ResponseField name="returns" type="string" />
+
+```lua
+pajladas:get_twitch_id()  -- "11148817"
+```
+
+#### `Channel:is_broadcaster()`
+
+Returns `true` if the channel is owned by the currently logged-in account.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `Channel:is_mod()`
+
+Returns `true` if the currently logged-in account is a moderator in this channel.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `Channel:is_vip()`
+
+Returns `true` if the currently logged-in account is a VIP in this channel.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `Channel:message_snapshot(n_items)`
+
+Returns a list of up to `n_items` most recent messages from the channel. The actual count may be lower if fewer messages exist.
+
+<ParamField path="n_items" type="number" required>
+  Upper bound on the number of messages to return.
+</ParamField>
+
+<ResponseField name="returns" type="Message[]">
+  A list of `Message` objects (most recent first).
+</ResponseField>
+
+#### `Channel:last_message()`
+
+Returns the most recent message in the channel, or `nil` if there are no messages.
+
+<ResponseField name="returns" type="Message | nil" />
+
+#### `Channel:replace_message(message, replacement[, hint])`
+
+Replaces a specific message object with a different one. When `hint` is provided (a 1-based index), that position is checked first before scanning the full message list.
+
+<ParamField path="message" type="Message" required>
+  The message to replace.
+</ParamField>
+
+<ParamField path="replacement" type="Message" required>
+  The replacement message.
+</ParamField>
+
+<ParamField path="hint" type="number">
+  1-based index hint for where the message is likely located.
+</ParamField>
+
+#### `Channel:replace_message_at(index, replacement)`
+
+Replaces the message at a given 1-based index.
+
+<ParamField path="index" type="number" required>
+  1-based index of the message to replace.
+</ParamField>
+
+<ParamField path="replacement" type="Message" required>
+  The replacement message.
+</ParamField>
+
+#### `Channel:clear_messages()`
+
+Removes all messages from the channel view.
+
+#### `Channel:find_message_by_id(id)`
+
+Searches for a message by its ID. Returns `nil` if not found.
+
+<ParamField path="id" type="string" required>
+  The message ID to search for.
+</ParamField>
+
+<ResponseField name="returns" type="Message | nil" />
+
+#### `Channel:has_messages()`
+
+Returns `true` if the channel contains at least one message.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `Channel:count_messages()`
+
+Returns the total number of messages currently in the channel.
+
+<ResponseField name="returns" type="integer" />
+
+---
+
+## `ChannelType` enum
+
+| Value              | Description                              |
+| ------------------ | ---------------------------------------- |
+| `None`             | No channel type                          |
+| `Direct`           | Direct channel                           |
+| `Twitch`           | A regular Twitch chatroom                |
+| `TwitchWhispers`   | The `/whispers` special channel          |
+| `TwitchWatching`   | The `/watching` special channel          |
+| `TwitchMentions`   | The `/mentions` special channel          |
+| `TwitchLive`       | The `/live` special channel              |
+| `TwitchAutomod`    | The `/automod` special channel           |
+| `TwitchEnd`        | Sentinel value (end of Twitch types)     |
+| `Irc`              | An IRC channel                           |
+| `Misc`             | Miscellaneous channel type               |
+
+The numeric values behind these names may change between Chatterino versions. Always compare by name, not value.
+
+---
+
+## `RoomModes` object
+
+Returned by `Channel:get_room_modes()`.
+
+<ResponseField name="unique_chat" type="boolean">
+  Unique chat mode (no duplicate messages) is enabled.
+</ResponseField>
+
+<ResponseField name="subscriber_only" type="boolean">
+  Only subscribers can chat.
+</ResponseField>
+
+<ResponseField name="emotes_only" type="boolean">
+  Only emotes are allowed in chat.
+</ResponseField>
+
+<ResponseField name="follower_only" type="number | null">
+  Follower-only mode is active. The value is the required follow duration in minutes, or `null` if disabled.
+</ResponseField>
+
+<ResponseField name="slow_mode" type="number | null">
+  Slow mode is active. The value is the minimum seconds between messages, or `null` if disabled.
+</ResponseField>
+
+---
+
+## `StreamStatus` object
+
+Returned by `Channel:get_stream_status()`.
+
+<ResponseField name="live" type="boolean">
+  Whether the channel is currently live.
+</ResponseField>
+
+<ResponseField name="viewer_count" type="number">
+  Current viewer count.
+</ResponseField>
+
+<ResponseField name="uptime" type="number">
+  Stream uptime in seconds.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The current stream title.
+</ResponseField>
+
+<ResponseField name="game_name" type="string">
+  The name of the game or category being streamed.
+</ResponseField>
+
+<ResponseField name="game_id" type="string">
+  The Twitch game ID for the current category.
+</ResponseField>
+
+---
+
+## `ConnectionHandle` class
+
+A handle representing a registered event callback. Does not automatically disconnect when garbage collected — you must call `disconnect()` manually if you want to stop receiving events.
+
+#### `ConnectionHandle:disconnect()`
+
+Permanently disconnects the callback from the event.
+
+#### `ConnectionHandle:block()`
+
+Temporarily blocks the callback from receiving events without disconnecting it.
+
+#### `ConnectionHandle:unblock()`
+
+Re-enables a previously blocked callback.
+
+#### `ConnectionHandle:is_blocked()`
+
+Returns `true` if the connection is currently blocked.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `ConnectionHandle:is_connected()`
+
+Returns `true` if the connection is still active (not yet disconnected).
+
+<ResponseField name="returns" type="boolean" />
+
+---
+
+## `TwitchAccount` class
+
+Represents a Twitch account. The currently active account is retrieved with `c2.current_account()`. An account object can become invalid if the user removes it in settings — check `is_valid()` before use.
+
+```lua
+local acc = c2.current_account()
+print(acc:is_valid())  -- true unless account was removed
+```
+
+#### `TwitchAccount:is_valid()`
+
+Returns `true` if the account is still valid.
+
+<ResponseField name="returns" type="boolean" />
+
+#### `TwitchAccount:login()`
+
+Returns the lowercase login name of the account.
+
+<ResponseField name="returns" type="string">
+  The Twitch login name, lowercase ASCII only.
+</ResponseField>
+
+```lua
+print(acc:login())  -- "mm2pl"
+```
+
+#### `TwitchAccount:id()`
+
+Returns the Twitch user ID. This uniquely and persistently identifies the account.
+
+<ResponseField name="returns" type="string" />
+
+```lua
+print(acc:id())  -- "117691339"
+```
+
+#### `TwitchAccount:color()`
+
+Returns the account's chat color as a hex string (e.g. `"#ffdaa520"`), or `nil` if the user has never sent a message.
+
+<ResponseField name="returns" type="string | nil" />
+
+```lua
+print(acc:color())  -- "#ffdaa520"
+```
+
+#### `TwitchAccount:is_anon()`
+
+Returns `true` if this account is anonymous (no associated Twitch user).
+
+<ResponseField name="returns" type="boolean" />

@@ -1,0 +1,543 @@
+---
+title: "Messages API"
+description: "Create and manipulate rich chat messages from Lua plugins"
+---
+
+The Messages API lets plugins create styled, interactive messages with custom elements — text, mentions, timestamps, images, and more — and add them to channel views.
+
+## `Message` class
+
+A `Message` is Chatterino's internal representation of a chat or system message.
+
+### `Message.new(data)`
+
+Creates a new message from an init table. The message can then be added to a channel using `Channel:add_message()`.
+
+<ParamField path="data" type="table" required>
+  An init table describing the message.
+
+  <Expandable title="data fields">
+    <ParamField path="data.id" type="string">
+      A unique identifier for the message. Useful when using `Channel:find_message_by_id()` or `Channel:replace_message()`.
+    </ParamField>
+
+    <ParamField path="data.flags" type="MessageFlag">
+      Initial flags for the message (e.g. `c2.MessageFlag.Highlighted`).
+    </ParamField>
+
+    <ParamField path="data.parse_time" type="number">
+      Unix timestamp (in milliseconds) for when the message was parsed.
+    </ParamField>
+
+    <ParamField path="data.message_text" type="string">
+      The raw text content of the message.
+    </ParamField>
+
+    <ParamField path="data.login_name" type="string">
+      The sender's Twitch login name.
+    </ParamField>
+
+    <ParamField path="data.display_name" type="string">
+      The sender's display name.
+    </ParamField>
+
+    <ParamField path="data.user_id" type="string">
+      The sender's Twitch user ID.
+    </ParamField>
+
+    <ParamField path="data.channel_name" type="string">
+      The name of the channel this message belongs to.
+    </ParamField>
+
+    <ParamField path="data.username_color" type="string">
+      Hex color string for the sender's username, e.g. `"#FF4500"`.
+    </ParamField>
+
+    <ParamField path="data.highlight_color" type="string | null">
+      Background highlight color for the message row, e.g. `"#80ff0000"` for semi-transparent red.
+    </ParamField>
+
+    <ParamField path="data.elements" type="MessageElementInit[]">
+      A list of element init tables. See [Message element types](#message-element-types) below.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="returns" type="Message">
+  A new, mutable message object.
+</ResponseField>
+
+```lua
+c2.register_command("/testing", function(ctx)
+    ctx.channel:add_message(c2.Message.new({
+        id = "myplugin-1234",
+        highlight_color = "#80ff0000",
+        flags = c2.MessageFlag.Highlighted,
+        elements = {
+            {
+                type = "text",
+                color = "link",
+                text = "Hover me!",
+                tooltip = "<h1>This is text from my plugin</h1>"
+            },
+            {
+                type = "mention",
+                display_name = "@User",
+                login_name = "twitchdev",
+                fallback_color = "text",
+                user_color = "blue",
+            }
+        }
+    }))
+end)
+```
+
+### Message properties
+
+Once created, a message exposes these properties. If the message is not yet frozen (see below), they can be modified directly.
+
+| Property           | Type           | Description                                                    |
+| ------------------ | -------------- | -------------------------------------------------------------- |
+| `id`               | `string`       | Unique message identifier                                      |
+| `flags`            | `MessageFlag`  | Current message flags (writable even on frozen messages)       |
+| `parse_time`       | `number`       | Parse timestamp in milliseconds                                |
+| `message_text`     | `string`       | Raw text of the message                                        |
+| `login_name`       | `string`       | Sender's Twitch login name                                     |
+| `display_name`     | `string`       | Sender's display name                                          |
+| `user_id`          | `string`       | Sender's Twitch user ID                                        |
+| `channel_name`     | `string`       | Name of the originating channel                                |
+| `username_color`   | `string`       | Username color as a hex string                                 |
+| `highlight_color`  | `string\|null` | Row highlight color                                            |
+| `frozen`           | `boolean`      | `true` once the message has been added to a channel            |
+
+<Note>
+  Once a message is added to a channel with `Channel:add_message()`, it becomes **frozen** — its properties can no longer be modified, except for `flags`. Always make all modifications before adding the message to a channel.
+
+  ```lua
+  local my_msg = c2.Message.new({ id = "foobar" })
+  assert(not my_msg.frozen)
+
+  my_channel:add_message(my_msg)
+  assert(my_msg.frozen)
+  -- my_msg.id = "other"  -- this would error
+  my_msg.flags = c2.MessageFlag.Highlighted  -- flags are still writable
+  ```
+</Note>
+
+### `Message:elements()`
+
+Returns a reference to the message's element list. You can index and iterate it, and remove elements from it with `elements:erase(index)`. New elements cannot be added through the returned reference — use `Message:append_element()` instead.
+
+<ResponseField name="returns" type="MessageElement[]">
+  A reference to the live elements list.
+</ResponseField>
+
+```lua
+local my_msg = c2.Message.new({
+    id = "foo",
+    elements = {
+        { type = "text", text = "foo" },
+        { type = "text", text = "bar" },
+        { type = "text", text = "baz" },
+    }
+})
+
+local elements = my_msg:elements()
+assert(#elements == 3)
+assert(elements[1].words[1] == "foo")
+
+elements:erase(2)  -- remove "bar"
+assert(#elements == 2)
+assert(elements[2].words[1] == "baz")
+```
+
+### `Message:append_element(data)`
+
+Creates a new element from an init table and appends it to the message. The table structure is the same as entries in `Message.new`'s `elements` list.
+
+<ParamField path="data" type="table" required>
+  An element init table. Must include a `type` field.
+</ParamField>
+
+```lua
+local my_msg = c2.Message.new({ id = "foo" })
+my_msg:append_element({
+    type = "text",
+    text = "My text element",
+})
+```
+
+---
+
+## `MessageFlag` enum
+
+Flags control how Chatterino displays and handles a message. Multiple flags can be combined.
+
+| Flag                           | Description                                       |
+| ------------------------------ | ------------------------------------------------- |
+| `None`                         | No flags set                                      |
+| `System`                       | System-generated message                          |
+| `Highlighted`                  | Highlighted message                               |
+| `Centered`                     | Centered in the view                              |
+| `Disabled`                     | Grayed out / disabled                             |
+| `DoNotLog`                     | Excluded from message logging                     |
+| `Whisper`                      | Whisper message                                   |
+| `Action`                       | `/me` action message                              |
+| `Subscription`                 | Subscription notification                         |
+| `RecentMessage`                | Loaded from recent messages                       |
+| `AutoMod`                      | AutoMod-held message                              |
+| `ShowInMentions`               | Shown in the mentions view                        |
+| `CheerMessage`                 | Contains Bits/Cheers                              |
+| `Debug`                        | Internal debug message                            |
+| `SharedMessage`                | Shared message from another channel               |
+
+The values shown in the type definitions are all `0` for technical reasons — always refer to flags by name, not value.
+
+---
+
+## Message element types
+
+Every element init table must include a `type` field. All element types also accept these optional base fields:
+
+| Field            | Type                | Description                                      |
+| ---------------- | ------------------- | ------------------------------------------------ |
+| `tooltip`        | `string`            | HTML shown in a tooltip on hover                 |
+| `trailing_space` | `boolean`           | Whether a space is appended after this element   |
+| `link`           | `Link`              | A link activated when the element is clicked     |
+
+### `text`
+
+A standard text element. Long text wraps across multiple lines.
+
+<ParamField path="type" type='"text"' required />
+<ParamField path="text" type="string" required>
+  The text content to display.
+</ParamField>
+<ParamField path="color" type="MessageColor">
+  Text color. Defaults to `"text"` (the theme's default text color).
+</ParamField>
+<ParamField path="style" type="FontStyle">
+  Font style. Defaults to the normal chat font.
+</ParamField>
+<ParamField path="flags" type="MessageElementFlag">
+  Element display flags.
+</ParamField>
+
+### `single-line-text`
+
+Same as `text` but the content never wraps — it is clipped if too long.
+
+<ParamField path="type" type='"single-line-text"' required />
+<ParamField path="text" type="string" required />
+<ParamField path="color" type="MessageColor" />
+<ParamField path="style" type="FontStyle" />
+<ParamField path="flags" type="MessageElementFlag" />
+
+### `mention`
+
+A styled username mention element, rendered with the user's color.
+
+<ParamField path="type" type='"mention"' required />
+<ParamField path="display_name" type="string" required>
+  The name shown in the message (e.g. `"@TwitchDev"`).
+</ParamField>
+<ParamField path="login_name" type="string" required>
+  The Twitch login name, used for linking to the user's profile.
+</ParamField>
+<ParamField path="fallback_color" type="MessageColor" required>
+  Color used when the user has no defined chat color.
+</ParamField>
+<ParamField path="user_color" type="MessageColor" required>
+  The user's actual chat color.
+</ParamField>
+
+### `timestamp`
+
+Renders a formatted timestamp.
+
+<ParamField path="type" type='"timestamp"' required />
+<ParamField path="time" type="number">
+  Unix timestamp in seconds. Defaults to the current time if omitted.
+</ParamField>
+
+### `twitch-moderation`
+
+Renders the standard Twitch moderation controls (ban, timeout, etc.).
+
+<ParamField path="type" type='"twitch-moderation"' required />
+
+### `linebreak`
+
+Inserts a line break between elements.
+
+<ParamField path="type" type='"linebreak"' required />
+<ParamField path="flags" type="MessageElementFlag" />
+
+### `reply-curve`
+
+Renders the visual reply-thread curve shown on reply messages.
+
+<ParamField path="type" type='"reply-curve"' required />
+
+### `image`
+
+Renders a single image.
+
+<ParamField path="type" type='"image"' required />
+<ParamField path="image" type="Image" required>
+  An `Image` object created with `Image.from_url()` or `Image.empty()`.
+</ParamField>
+<ParamField path="flags" type="MessageElementFlag" required />
+
+### `circular-image`
+
+Renders an image clipped to a circle — typically used for avatars.
+
+<ParamField path="type" type='"circular-image"' required />
+<ParamField path="image" type="Image" required />
+<ParamField path="padding" type="number" required>
+  Padding in pixels around the image.
+</ParamField>
+<ParamField path="background" type="string" required>
+  Background color as a hex string.
+</ParamField>
+<ParamField path="flags" type="MessageElementFlag" required />
+
+### `scaling-image`
+
+Renders an `ImageSet`, automatically picking the best resolution for the current display scale.
+
+<ParamField path="type" type='"scaling-image"' required />
+<ParamField path="images" type="ImageSet" required>
+  An `ImageSet` created with `ImageSet.new()`.
+</ParamField>
+<ParamField path="flags" type="MessageElementFlag" required />
+
+---
+
+## `MessageColor` type
+
+A color value for text and element colors. Accepts:
+
+| Value      | Description                                           |
+| ---------- | ----------------------------------------------------- |
+| `"text"`   | The theme's default text color                        |
+| `"link"`   | The theme's link color                                |
+| `"system"` | The theme's system message color                      |
+| Any string | A hex color string, e.g. `"#FF4500"` or `"blue"`     |
+
+---
+
+## `Image` class
+
+An image at a specific scale. Images are cached by URL — calling `Image.from_url()` with the same URL returns the same underlying image.
+
+### `Image.from_url(url[, scale[, expected_size]])`
+
+Creates (or retrieves from cache) an image from a URL.
+
+<Note>
+  Requires the `Network` permission in `info.json`.
+</Note>
+
+<ParamField path="url" type="string" required>
+  The image URL.
+</ParamField>
+<ParamField path="scale" type="number">
+  Scale factor to apply (e.g. `0.5` for a 2x image). Defaults to `1`.
+</ParamField>
+<ParamField path="expected_size" type="{width, height}">
+  The expected unscaled size of the image in pixels, used as a layout hint before the image is loaded to reduce layout shifts.
+</ParamField>
+
+<ResponseField name="returns" type="Image" />
+
+### `Image.empty()`
+
+Returns the built-in empty (placeholder) image.
+
+<ResponseField name="returns" type="Image" />
+
+### Image properties
+
+| Property    | Type      | Description                                                       |
+| ----------- | --------- | ----------------------------------------------------------------- |
+| `url`       | `string`  | The URL the image was created from                                |
+| `is_loaded` | `boolean` | Whether the image is currently loaded in memory                   |
+| `is_empty`  | `boolean` | Whether this is the empty placeholder image                       |
+| `width`     | `integer` | Scaled width in pixels                                            |
+| `height`    | `integer` | Scaled height in pixels                                           |
+| `scale`     | `number`  | The scale factor applied to this image                            |
+| `size`      | `[width, height]` | Scaled dimensions as a `{width, height}` pair             |
+| `animated`  | `boolean` | Whether the image is animated (requires the image to be loaded)   |
+
+---
+
+## `ImageSet` class
+
+A set of the same image at multiple resolutions (1x, 2x, 4x). Used with `scaling-image` elements.
+
+### `ImageSet.new([image1[, image2[, image3]]])`
+
+Creates a new image set. Each argument accepts an `Image` object or a URL string.
+
+<Note>
+  Requires the `Network` permission in `info.json` when passing URL strings.
+</Note>
+
+<ParamField path="image1" type="Image | string">
+  The base 1x image.
+</ParamField>
+<ParamField path="image2" type="Image | string">
+  The 2x image (use `scale=0.5` in `Image.from_url`).
+</ParamField>
+<ParamField path="image3" type="Image | string">
+  The 4x image (use `scale=0.25` in `Image.from_url`).
+</ParamField>
+
+<ResponseField name="returns" type="ImageSet" />
+
+### ImageSet properties
+
+| Property  | Type    | Description              |
+| --------- | ------- | ------------------------ |
+| `image1`  | `Image` | Base image (1x)          |
+| `image2`  | `Image` | Scaled image (2x)        |
+| `image3`  | `Image` | Scaled image (4x)        |
+
+---
+
+## `LinkType` enum and `Link` interface
+
+A `Link` can be attached to any message element to make it clickable.
+
+```lua
+{
+    type = "text",
+    text = "Visit my channel",
+    link = {
+        type = c2.LinkType.Url,
+        value = "https://twitch.tv/mychannel"
+    }
+}
+```
+
+| `LinkType`        | `value` content                    | Action on click                                                                         |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------------------------- |
+| `Url`             | Any URI                            | Open in the default browser                                                             |
+| `UserInfo`        | Twitch username or `id:TwitchID`   | Open the user's info card                                                               |
+| `UserAction`      | Command or message to send         | Send the command or message to chat                                                     |
+| `JumpToChannel`   | Channel name (e.g. `#pajlada`)     | Jump to an already-open split with that channel                                         |
+| `CopyToClipboard` | Any Unicode text                   | Copy the value to the clipboard                                                         |
+| `JumpToMessage`   | Message ID string                  | Scroll to and highlight the message with that ID in the current split                   |
+| `InsertText`      | Any text, command, or emote name   | Insert the text into the split's input box                                              |
+
+---
+
+## JSON module
+
+Chatterino includes a built-in `chatterino.json` module for parsing and serializing JSON.
+
+```lua
+local json = require('chatterino.json')
+```
+
+### `json.parse(string[, options])`
+
+Parses a JSON string and returns a Lua value. Raises an error if the input is invalid — use `pcall` when handling untrusted input.
+
+<ParamField path="string" type="string" required>
+  The JSON string to parse.
+</ParamField>
+
+<ParamField path="options" type="table">
+  Optional parsing options.
+
+  <Expandable title="options fields">
+    <ParamField path="options.allow_comments" type="boolean">
+      Allow C-style comments (`/* ... */` and `// ...`) in the JSON input.
+    </ParamField>
+    <ParamField path="options.allow_trailing_commas" type="boolean">
+      Allow trailing commas in objects and arrays (e.g. `[1, 2,]`).
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+```lua
+local json = require('chatterino.json')
+
+local parsed = json.parse('{"foo": 1}')
+-- parsed.foo == 1
+
+-- safe parsing of untrusted input
+local ok, result = pcall(json.parse, 'invalid input')
+-- ok = false, result = "Failed to parse JSON: ..."
+
+-- with options
+local ok, result = pcall(json.parse, '{"foo": 1 /* foo */ }', {
+    allow_comments = true
+})
+-- ok = true, result.foo == 1
+```
+
+### `json.stringify(value[, options])`
+
+Converts a Lua value to a JSON string. Supports tables and scalars (strings, numbers, booleans).
+
+<ParamField path="value" type="any" required>
+  The value to serialize. Tables become JSON objects or arrays.
+</ParamField>
+
+<ParamField path="options" type="table">
+  Optional formatting options.
+
+  <Expandable title="options fields">
+    <ParamField path="options.pretty" type="boolean">
+      Format with newlines and indentation.
+    </ParamField>
+    <ParamField path="options.indent_char" type="string" default=" ">
+      Character used for indentation (default: space).
+    </ParamField>
+    <ParamField path="options.indent_size" type="number" default="4">
+      Number of `indent_char` repetitions per nesting level.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="returns" type="string">
+  The JSON string.
+</ResponseField>
+
+```lua
+local json = require('chatterino.json')
+
+-- basic stringify
+local str = json.stringify({ foo = 1, bar = nil, baz = json.null })
+-- '{"foo":1,"baz":null}'
+
+-- pretty printing
+local str = json.stringify({ foo = 1 }, { pretty = true })
+-- {
+--     "foo": 1
+-- }
+
+-- empty table is an object; use [0]=json.null to force an array
+local arr = json.stringify({ [0] = json.null })
+-- '[]'
+```
+
+### `json.null`
+
+A sentinel value representing JSON `null`. Use this instead of Lua `nil` when you need to explicitly serialize a null field (Lua `nil` in a table is invisible).
+
+```lua
+local json = require('chatterino.json')
+
+local str = json.stringify({ foo = 1, bar = nil, baz = json.null })
+-- '{"foo":1,"baz":null}'
+-- "bar" is omitted; "baz" becomes null
+
+local obj = json.parse(str)
+assert(obj.baz == json.null)  -- true
+assert(obj.baz ~= nil)         -- true
+```

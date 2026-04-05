@@ -1,0 +1,138 @@
+---
+title: "Plugin API overview"
+description: "Overview of the Chatterino Lua plugin API"
+---
+
+All Chatterino-specific functions are exposed in a global table called `c2`. Plugins are written in Lua 5.4 and loaded from your plugin's `init.lua` entry point.
+
+<Note>
+  Plugin support requires Chatterino to be compiled with the `CHATTERINO_PLUGINS` CMake option. Official release builds include this option.
+</Note>
+
+## Available Lua standard library
+
+The following Lua 5.4 standard library modules are available:
+
+| Module   | Notes                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------- |
+| `_G`     | Most globals: `print`, `require`, `pcall`, `xpcall`, `tostring`, `type`, `ipairs`, `pairs`, `load`, etc.    |
+| `math`   | Full math library                                                                                             |
+| `string` | Full string library                                                                                           |
+| `table`  | Full table library                                                                                            |
+| `utf8`   | Full utf8 library                                                                                             |
+| `io`     | File I/O — `stdin`, `stdout`, `stderr`, `io.popen()`, and `io.tmpfile()` are not available; most functions require permissions |
+
+The official Lua 5.4 manual is at [lua.org/manual/5.4](https://www.lua.org/manual/5.4/manual.html#6).
+
+## Global `print`
+
+The global `print()` function is equivalent to calling `c2.log(c2.LogLevel.Debug, ...)`. Use it as a convenience for debug output.
+
+## Top-level API
+
+### `c2.log(level, args...)`
+
+Writes a message to the Chatterino log. `level` must be a `c2.LogLevel` value. All `args` are converted to strings with `tostring()`.
+
+```lua
+c2.log(c2.LogLevel.Warning, "Something went wrong")
+c2.log(c2.LogLevel.Debug, "Hello from my plugin")
+-- equivalent to: print("Hello from my plugin")
+```
+
+### `c2.LogLevel` enum
+
+| Value      | Description                    |
+| ---------- | ------------------------------ |
+| `Debug`    | Verbose debug output           |
+| `Info`     | Informational messages         |
+| `Warning`  | Shown in logs by default       |
+| `Critical` | Critical errors                |
+
+### `c2.register_command(name, handler)`
+
+Registers a new slash command. Returns `true` on success, `false` if a command with that name already exists.
+
+The `handler` receives a context table with:
+- `words` — table of words supplied to the command, including the trigger
+- `channel` — the `Channel` the command was run in
+
+```lua
+c2.register_command("/words", function(ctx)
+    ctx.channel:add_system_message(
+        "Words are: " .. table.concat(ctx.words, " ")
+    )
+end)
+```
+
+<Note>
+  Commands registered inside functions (not at the global scope) might not appear in the settings UI immediately. Reloading another plugin rebuilds the window content and will reveal them.
+</Note>
+
+### `c2.register_callback(c2.EventType.CompletionRequested, handler)`
+
+Registers a callback to supply tab-completion suggestions. The handler receives a table with:
+
+| Field                | Type      | Description                                          |
+| -------------------- | --------- | ---------------------------------------------------- |
+| `query`              | `string`  | The word being completed                             |
+| `full_text_content`  | `string`  | The full contents of the input box                   |
+| `cursor_position`    | `number`  | Cursor position (0-based) within `full_text_content` |
+| `is_first_word`      | `boolean` | Whether `query` is the first word in the input       |
+
+The handler must return a table with:
+- `values` — list of completion strings
+- `hide_others` — if `true`, suppress all other completion sources
+
+```lua
+function string.startswith(s, other)
+    return string.sub(s, 1, string.len(other)) == other
+end
+
+c2.register_callback(
+    c2.EventType.CompletionRequested,
+    function(event)
+        if ("!join"):startswith(event.query) then
+            return { hide_others = true, values = { "!join" } }
+        end
+        return { hide_others = false, values = {} }
+    end
+)
+```
+
+### `c2.EventType` enum
+
+| Value                  | Description                                   |
+| ---------------------- | --------------------------------------------- |
+| `CompletionRequested`  | Fired when the user triggers tab completion   |
+
+### `c2.current_account()`
+
+Returns a `TwitchAccount` representing the currently logged-in Twitch account. See the [Channel API](/dev/api/channel) for details on `TwitchAccount`.
+
+### `c2.later(callback, msec)`
+
+Schedules `callback` to be called after `msec` milliseconds. The callback takes no arguments and returns nothing.
+
+```lua
+c2.later(function()
+    print("This runs after 2 seconds")
+end, 2000)
+```
+
+## API reference
+
+<CardGroup cols={2}>
+  <Card title="Channel API" icon="message" href="/dev/api/channel">
+    Interact with channels, send messages, query channel state, and manage event handlers.
+  </Card>
+  <Card title="HTTP API" icon="globe" href="/dev/api/http">
+    Make asynchronous HTTP requests to external APIs.
+  </Card>
+  <Card title="WebSocket API" icon="plug" href="/dev/api/websocket">
+    Connect to WebSocket servers for real-time data streams.
+  </Card>
+  <Card title="Messages API" icon="comment-dots" href="/dev/api/messages">
+    Create and manipulate rich chat messages with custom elements and styling.
+  </Card>
+</CardGroup>

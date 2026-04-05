@@ -1,0 +1,66 @@
+---
+title: 'Accounts'
+description: 'Adding and managing Twitch accounts in Chatterino'
+---
+
+Chatterino supports multiple Twitch accounts and lets you switch between them at any time. You can also run Chatterino without logging in at all.
+
+## Adding an account
+
+<Steps>
+  <Step title="Open Settings">
+    Click the gear icon in the top-left corner of the Chatterino window to open **Settings**.
+  </Step>
+  <Step title="Go to Accounts">
+    Select the **Accounts** tab from the left sidebar.
+  </Step>
+  <Step title="Click Add">
+    Click the **Add** button. A login dialog will appear.
+  </Step>
+  <Step title="Authorize in your browser">
+    Click **Log in with Twitch**. Chatterino will open your default browser and redirect you to Twitch's OAuth authorization page. After you approve access, Twitch redirects back and Chatterino captures the token automatically.
+  </Step>
+</Steps>
+
+<Note>
+  Chatterino requests the following OAuth scopes from Twitch:
+
+  - `chat:read` — read chat messages
+  - `chat:edit` — send chat messages
+  - `whispers:read` — receive whispers inline
+  - `channel:moderate` — perform moderation actions (ban, timeout, etc.)
+  - `user:read:blocked_users` and `user:manage:blocked_users` — sync your Twitch block list
+  - `channel_editor` — access channel editor features
+
+  Chatterino does not request scopes for payments, subscriptions, or personal data beyond what is listed above.
+</Note>
+
+## Switching between accounts
+
+Once you have added more than one account, a user icon appears in the top-left toolbar. Click it to open the account switcher and select the account you want to use. The active account is used for all outgoing messages and moderation actions.
+
+You can also switch accounts per-split by right-clicking a split header.
+
+## Anonymous mode
+
+You can use Chatterino without logging in. In anonymous mode you can read chat but cannot send messages, use moderation tools, or sync your block list with Twitch.
+
+To use anonymous mode, simply launch Chatterino without adding any account, or remove all accounts from the **Accounts** settings page.
+
+## Removing an account
+
+<Steps>
+  <Step title="Open Settings → Accounts">
+    Click the gear icon, then select **Accounts**.
+  </Step>
+  <Step title="Select the account">
+    Click the account you want to remove in the list.
+  </Step>
+  <Step title="Click Remove">
+    Click the **Remove** button. The account and its stored token are deleted from Chatterino immediately.
+  </Step>
+</Steps>
+
+<Warning>
+  Never share your Twitch OAuth token with anyone. Chatterino stores it locally on your machine, but anyone who obtains it can send messages and perform moderation actions on your behalf. If you believe your token has been compromised, revoke Chatterino's access from your [Twitch connections page](https://www.twitch.tv/settings/connections) and log in again.
+</Warning>

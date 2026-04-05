@@ -1,0 +1,255 @@
+---
+title: "Code Style"
+description: "C++ coding conventions for Chatterino 2"
+---
+
+Chatterino 2 has a consistent set of C++ conventions aimed at making the codebase readable to people coming from different backgrounds. This page covers the most important ones.
+
+<Note>
+  Extra guidelines are available at the [Chatterino wiki](https://wiki.chatterino.com/Contributing%20for%20Developers). They are considered supplementary and less critical than what is listed here.
+</Note>
+
+## Formatting
+
+Code is automatically formatted using [clang-format](https://clang.llvm.org/docs/ClangFormat.html). The configuration is in `.clang-format` at the repository root. Key settings:
+
+| Setting | Value |
+|---|---|
+| Base style | Google |
+| Column limit | 80 |
+| Indent width | 4 spaces |
+| Brace wrapping | Custom (braces on new lines for classes, functions, control flow) |
+| Include sorting | Case-insensitive, regrouped by category |
+
+`clang-format` takes the burden of style off the programmer so all contributors produce consistent output, even accidentally.
+
+<Tip>
+  Set up format-on-save in your editor. Most editors with a clangd or clang-format plugin will pick up `.clang-format` automatically. This means you never have to think about whitespace or brace placement.
+</Tip>
+
+## Comments
+
+Only write a comment when it adds information that the code itself cannot express.
+
+**Good reasons to comment:**
+- Return value semantics that aren't obvious from the type
+- Non-obvious invariants or preconditions
+- Grouping related member variables for readability
+
+**Bad reasons to comment:**
+- Restating what the function signature already says
+- Repeating parameter names with no additional meaning
+
+Try to structure your code so that comments are unnecessary.
+
+<AccordionGroup>
+  <Accordion title="Good comment example">
+    ```cpp
+    /// Result is 0 if a == b, negative if a < b and positive if b > a.
+    /// ^^^ You can't know this from the function signature!
+    //      Even better: Return a "strong ordering" type.
+    //          (but we don't have such a type right now)
+    int compare(const QString &a, const QString &b);
+    ```
+
+    The comment adds information the signature cannot express: the sign convention of the return value.
+  </Accordion>
+  <Accordion title="Bad comment example">
+    ```cpp
+    /*
+     * Matches a link and returns std::nullopt if it failed and a
+     * QRegularExpressionMatch on success.
+     * ^^^ This comment just repeats the function signature!!!
+     *
+     * @param text The text that will be checked if it contains a
+     * link
+     * ^^^ No need to repeat the obvious.
+     */
+    std::optional<QRegularExpressionMatch> matchLink(const QString &text);
+    ```
+
+    The comment says nothing that isn't already visible in the return type and parameter name.
+  </Accordion>
+</AccordionGroup>
+
+## Arithmetic types
+
+Arithmetic types (`char`, `short`, `int`, `long`, `float`, `double`), `bool`, and raw pointers are **not** zero-initialized by default in C++. They hold whatever value happens to be in memory at that location. Always initialize them with `{}` when declaring members:
+
+```cpp
+class ArithmeticTypes
+{
+    int thisIs0{};
+    QWidget *thisIsNull{};
+    bool thisIsFalse_{};
+    // int a; // <- Initialized to "random" value — don't do this.
+
+    std::vector<int> myVec;  // <- Other types call constructors; no {} needed.
+
+    int thisIs5 = 5;  // <- Also fine, initialized with a specific value.
+};
+
+void myFunc()
+{
+    int a = 1 + 1;  // <- Initialized immediately in a local, so fine.
+}
+```
+
+## Parameter passing conventions
+
+How a parameter is passed communicates how it will be used. Follow these conventions:
+
+**Cheap-to-copy types** (int, enum, small structs) — pass by value:
+
+```cpp
+void setValue(int value)
+{
+    // ...
+}
+```
+
+**References** — avoid copying larger objects:
+
+| Syntax | Meaning |
+|---|---|
+| `const Type &name` | _in_ parameter. Not modified; may be copied inside the function. |
+| `Type &name` | _out_ or _in+out_ parameter. Will be modified. |
+
+**Pointers** — signal manually managed or complex lifetimes:
+
+| Syntax | Meaning |
+|---|---|
+| `Type *name` | Lifetime may exceed the function call. May use the `QObject` parent/child system. |
+
+**R-value references** — signal that the caller's value should be consumed:
+
+```cpp
+void storeLargeObject(LargeObject &&object)
+{
+    // ...
+}
+
+void storeObject(std::unique_ptr<Object> &&object)
+{
+    // ...
+}
+
+void main()
+{
+    LargeObject large = // ...
+    storeLargeObject(std::move(large));
+
+    std::unique_ptr<Object> unique = // ...
+    storeObject(std::move(unique));
+
+    // unique now holds nullptr — it was consumed by storeObject.
+    assert(unique.get() == nullptr);
+}
+```
+
+Use the lowest level of requirement possible. For example, prefer `Channel &` over `std::shared_ptr<Channel> &` when you don't need to transfer ownership.
+
+## Member naming
+
+- All function names: `camelCase`
+- Private member variables: `camelCase_` (trailing underscore)
+- No `get` prefix on getters
+- Mark functions `const` where applicable
+
+```cpp
+class NamedObject
+{
+public:
+    const QString &name() const;   // <- no "get" prefix
+    void setName(const QString &name);
+    bool hasLongName() const;      // <- "has" or "is" prefix is fine
+
+    static void myStaticFunction();
+    QString publicName;
+
+private:
+    QString name_;  // <- trailing underscore for private members
+};
+
+void myFreeStandingFunction();
+```
+
+Always use `this->` to access instance members, making it unambiguous whether you're reading a local or a member:
+
+```cpp
+void Test::testFunc(int a)
+{
+    this->testInt_ += 2;  // <- clear: testInt_ is a member
+    this->testFunc();
+
+    // Don't:
+    testInt_ -= 123;
+    testFunc(2);
+}
+```
+
+## Memory management
+
+**Regular (non-Qt) classes:**
+
+```cpp
+// Single owner — use unique_ptr
+auto widget = std::make_unique<MyWidget>();
+
+// Shared ownership — use shared_ptr
+auto resource = std::make_shared<MyResource>();
+```
+
+Keep objects on the stack when possible. Use smart pointers for heap allocation so that resources are released automatically (RAII).
+
+**QObject classes:**
+
+- Prefer the [QObject parent/child tree](https://doc.qt.io/qt-6/objecttrees.html) to manage lifetimes. Objects are destroyed when their parent is destroyed.
+- Use `variable->deleteLater()` instead of `delete variable` when you must explicitly delete a `QObject`. This ensures deletion happens on the correct thread.
+- For parentless `QObject`s, use `std::unique_ptr<Type, DeleteLater>` with `DeleteLater` from `src/common/Common.hpp`. This calls `deleteLater()` when the pointer goes out of scope.
+
+## Casts
+
+Avoid C-style casts. Use explicit casts instead:
+
+```cpp
+void example()
+{
+    float f = 123.456;
+    int i = (int)f;             // <- don't
+    int i = int(f);             // <- do
+
+    Base *base = // ...
+    Derived *derived = (Derived *)base;              // <- don't
+    Derived *derived = dynamic_cast<Derived *>(base); // <- do
+
+    // const_cast only when proper const correctness isn't an option
+    const int c = 123;
+    ((int &)c) = 123;           // <- don't
+    const_cast<int &>(c) = 123; // <- do (but only when necessary)
+}
+```
+
+Prefer `static_cast`, `const_cast`, or `dynamic_cast` over `reinterpret_cast`. Only use `reinterpret_cast` when there is no alternative.
+
+## Qt-specific patterns
+
+**Signals and slots** — use Qt's connect syntax with function pointers rather than the old string-based `SIGNAL()`/`SLOT()` macros. Function pointer connects are checked at compile time.
+
+**`QString` vs `std::string`** — prefer `QString` for anything that interacts with Qt APIs. Use `std::string` at the boundary with non-Qt code or when the standard library interface is required.
+
+## Usage strings
+
+When displaying command usage to users, follow the [POSIX utility conventions](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html):
+
+- Square brackets for `[optional arguments]`
+- Angle brackets for `<required arguments>`
+- Capitalize _Usage_ and follow it with a colon
+- Add a period and description only when extra explanation is needed
+
+```text
+Usage: /block <user>
+Usage: /unblock <user>. Unblocks a user.
+Usage: /streamlink [channel]
+Usage: /usercard <user> [channel]
+```

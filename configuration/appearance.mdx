@@ -1,0 +1,127 @@
+---
+title: 'Appearance'
+description: 'Customizing fonts, message layout, and UI appearance'
+---
+
+All appearance settings are in **Settings → General**. Changes take effect immediately without restarting Chatterino.
+
+## Font
+
+Chatterino uses a single font family for all chat messages and the UI. To change it, click the font picker button next to the **Font** label in the **Interface** section.
+
+The font picker lets you choose:
+
+- **Family** — any font installed on your system
+- **Style** — Regular, Bold, Italic, etc.
+- **Size** — point size
+
+<Tip>
+  Increasing the font size is one of the easiest ways to make chat more readable on high-resolution monitors. A size of 12–14 pt works well for most 1080p displays.
+</Tip>
+
+Default font sizes by platform:
+
+| Platform | Default family    | Default size |
+|----------|-------------------|--------------|
+| Windows  | Segoe UI          | 10 pt        |
+| macOS    | Helvetica Neue    | 12 pt        |
+| Linux    | Arial             | 11 pt        |
+
+## Message layout
+
+### Timestamps
+
+Open the **Message timestamp format** dropdown to choose how (or whether) timestamps appear next to each message. Available formats include `h:mm`, `hh:mm`, `h:mm:ss`, and variants with AM/PM (`a`) or milliseconds (`zzz`). Select **Disable** to hide timestamps entirely.
+
+### Message height limit
+
+Use **Limit message height** to cap how many lines a single message can occupy before it is collapsed. Options range from 2 to 5 lines, or **Never** to allow unlimited height.
+
+### Alternate background color
+
+Enable **Alternate background color** to give every other message a slightly different background, making it easier to distinguish adjacent messages at a glance.
+
+### Separate with lines
+
+Enable **Separate with lines** to draw a horizontal divider between each message.
+
+## Badges
+
+Individual badge categories can be toggled under the badges section of the appearance settings:
+
+- Global authority (staff, admin)
+- Predictions
+- Channel authority (moderator, VIP)
+- Subscription
+- Vanity
+- Chatterino-specific badges
+- FrankerFaceZ badges
+- BetterTTV badges
+- 7TV badges
+
+Custom FrankerFaceZ moderator and VIP badges can be enabled or disabled separately.
+
+## Username display
+
+The **Username display mode** dropdown controls how usernames appear in chat:
+
+| Option | Example |
+|---|---|
+| Login name | `someuser` |
+| Display name | `SomeUser` |
+| Display name and login name | `SomeUser (someuser)` |
+
+The third option is useful when a user's display name uses non-Latin characters and you want to see both.
+
+## Scrollback buffer
+
+Chatterino keeps a rolling buffer of messages per channel. The default limit is **1000 messages** per channel split and **1000 messages** in user card popups. Once the limit is reached, the oldest messages are discarded. These limits are not exposed in the Settings UI and can be adjusted by editing the settings file directly.
+
+## Smooth scrolling
+
+Two smooth scrolling options are available:
+
+- **Smooth scrolling** — smoothly animates manual scroll actions (mouse wheel, keyboard). Enabled by default.
+- **Smooth scrolling on new messages** — animates the view when new messages arrive at the bottom. Disabled by default.
+
+Both are in the **Chat** section of **Settings → General**.
+
+## Tab bar
+
+### Position
+
+The **Tab layout** dropdown controls where the tab bar appears:
+
+- **Top** (default)
+- **Left**
+- **Right**
+- **Bottom**
+
+### Style
+
+The **Tab style** dropdown switches between **Normal** and **Compact** tabs. Compact tabs take up less vertical or horizontal space.
+
+### Visibility
+
+**Tab visibility** lets you show **All tabs** or **Only live tabs** — the latter hides tabs whose channels are all offline.
+
+### Other tab options
+
+- **Show tab close button** — shows or hides the × on each tab.
+- **Mark tabs with live channels** — shows a red dot in the corner of tabs that contain a live channel.
+
+## UI element visibility
+
+- **Show preferences button** — toggles the gear icon in the toolbar.
+- **Show user button** — toggles the account switcher button in the toolbar.
+- **Show input when it's empty** — keeps the chat input box visible even when nothing is typed.
+- **Show message reply button** — shows a reply button on hover next to each message.
+- **Show message reply context** — displays the quoted message above a reply.
+- **Hide scrollbar thumb** — hides the draggable scrollbar handle (disables mouse interaction with the scrollbar).
+- **Hide scrollbar highlights** — hides colored markers on the scrollbar that indicate highlights.
+
+## Link previews
+
+In **Settings → General → Link Previews**, enable **Enable** to fetch page titles and metadata for links posted in chat. The data is retrieved through the [Chatterino API](https://github.com/Chatterino/api).
+
+You can also enable thumbnail previews for links at three sizes: **Small**, **Medium**, or **Large**. Stream thumbnails have a separate size setting.

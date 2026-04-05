@@ -1,0 +1,104 @@
+---
+title: 'Chat Settings'
+description: 'Controlling chat behavior and message display'
+---
+
+The settings on this page are spread across **Settings → General** (Chat and Messages sections) and a few dedicated pages such as **Nicknames** and **Moderation**.
+
+## Auto-scroll behavior
+
+Chatterino automatically scrolls to the newest message when chat arrives. Scrolling up pauses auto-scroll. You can configure how the pause works:
+
+- **Pause on mouse hover** — pauses scrolling when you hover over the chat area. Options: Disabled, 0.5 s, 1 s, 2 s, 5 s, or Indefinite.
+- **Pause while holding a key** — pauses while a modifier key (Shift, Control, Alt, or Meta) is held down.
+
+Both settings are in **Settings → General → Chat**.
+
+## Message limit per channel
+
+Chatterino keeps a rolling buffer of recent messages per channel. The default limit is **1000 messages** per split and **1000 messages** in user card popups. Older messages are discarded when the limit is reached. This limit is not exposed in the UI but can be changed by editing the settings file directly (`/misc/scrollback/splitLimit`).
+
+## Deleted message display
+
+When a moderator deletes a message, Chatterino can display it in different ways:
+
+- **Show deleted messages normally** (default) — the message remains visible with its content struck through and a notice from the system.
+- **Hide deleted messages** — enable **Hide deleted messages** in **Settings → General → Messages** to remove moderated messages from view entirely.
+- **Limit deleted message length** — the **Limit length of deleted messages** dropdown caps how many characters of a deleted message are shown in the system notice. Options are No limit, 50, 100, 200, 300, or 400 characters.
+
+## Similar message collapsing
+
+Chatterino can detect when multiple nearly-identical messages arrive in a short time and hide or dim them. This is controlled in **Settings → General** (search for "similarity"):
+
+- **Enable** — activates the feature.
+- **Hide similar messages** — removes them from view entirely instead of dimming them.
+- **By same user only** — only collapse repeats from the same user.
+- **Similarity threshold** — how similar two messages must be (0–100 %).
+- **Max delay** — how many seconds apart two messages can be and still be considered similar.
+- **Messages to check** — how many previous messages to compare against.
+
+## Spell check
+
+<Steps>
+  <Step title="Install a dictionary">
+    Chatterino reads Hunspell-compatible dictionaries. On Linux these are typically provided by your distribution (e.g. `hunspell-en-us`). On Windows and macOS, dictionaries can be placed in the **Dictionaries** folder next to your Chatterino settings directory.
+  </Step>
+  <Step title="Enable spell checking">
+    Open **Settings → General** and enable **Spell checking** (search for "spell").
+  </Step>
+  <Step title="Set the default dictionary">
+    Use the **Default dictionary** dropdown to select the language file to use.
+  </Step>
+</Steps>
+
+Misspelled words in the input box are underlined in red. Right-click an underlined word for suggestions.
+
+## Nicknames
+
+Nicknames let you assign a custom display name to any Twitch user. The nickname appears everywhere that user's name is shown in Chatterino.
+
+<Steps>
+  <Step title="Open Nicknames settings">
+    Go to **Settings → Nicknames**.
+  </Step>
+  <Step title="Add a nickname">
+    Click the **+** button at the bottom of the list.
+  </Step>
+  <Step title="Enter the username">
+    Type the Twitch login name of the user (not their display name) in the **Username** column.
+  </Step>
+  <Step title="Enter the nickname">
+    Type the name you want to see in the **Nickname** column.
+  </Step>
+  <Step title="Save">
+    Click outside the row or press Enter. The nickname takes effect immediately.
+  </Step>
+</Steps>
+
+Nicknames are local to your Chatterino installation and are not visible to other users.
+
+## Streamer mode
+
+Streamer mode changes Chatterino's behavior to avoid leaking sensitive information while you are broadcasting. When active, it can:
+
+- Hide user avatars in user cards
+- Hide link thumbnails
+- Hide viewer count and stream duration in the split header
+- Hide ban/timeout/AutoMod messages from appearing in chat
+- Hide messages from restricted users
+- Hide your blocked terms
+- Mute mention sounds
+- Suppress live notification popups (Windows only)
+- Suppress inline whispers
+
+<Note>
+  By default, Chatterino detects streaming software automatically. It checks whether known processes such as OBS Studio, Streamlabs, or XSplit are running. You can change this to **Always on**, **Always off**, or **Detect streaming software** in **Settings → General → Streamer Mode**.
+</Note>
+
+## Reply thread display
+
+Chatterino shows reply context inline above a reply message by default. You can change this behavior in **Settings → General → Interface**:
+
+- **Show message reply context** (enabled by default) — displays the quoted parent message above the reply.
+- **Show message reply button** — shows a reply button when hovering over any message, making it easy to start a reply thread.
+- **Strip leading @mention in replies** — when enabled, Chatterino removes the auto-inserted `@username` from the reply text since the context is already shown above.

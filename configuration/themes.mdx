@@ -1,0 +1,243 @@
+---
+title: 'Themes'
+description: "Customizing Chatterino's color scheme with themes"
+---
+
+Chatterino ships with built-in themes and supports fully custom themes loaded from JSON files.
+
+## Built-in themes
+
+Chatterino includes four built-in themes:
+
+| Theme | Description |
+|-------|-------------|
+| **Dark** (default) | Dark background with light text |
+| **Light** | Light background with dark text |
+| **Black** | Higher-contrast dark variant |
+| **White** | Higher-contrast light variant |
+
+A **System** option is also available. When selected, Chatterino follows your OS light/dark mode setting and switches between two configurable themes automatically.
+
+To switch themes, go to **Settings → General → Interface** and use the **Theme** dropdown.
+
+## Custom theme files
+
+Custom themes are JSON files that match the [Chatterino theme schema](https://github.com/Chatterino/chatterino2/blob/master/docs/ChatterinoTheme.schema.json). Each file defines colors for every part of the UI.
+
+<Warning>
+  Before editing a theme file, make a backup copy. A syntax error or missing required field will cause Chatterino to fall back to the built-in Dark theme.
+</Warning>
+
+### Theme file location
+
+Place custom theme files in the **Themes** directory inside Chatterino's data folder:
+
+| Platform | Path |
+|----------|------|
+| Windows (installed) | `%APPDATA%\Chatterino2\Themes\` |
+| Windows (portable) | `<chatterino-folder>\Themes\` |
+| macOS | `~/Library/Application Support/chatterino/Themes/` |
+| Linux | `~/.local/share/chatterino/Themes/` |
+
+The file must have a `.json` extension. Chatterino scans this directory at startup and lists any valid theme files in the **Theme** dropdown alongside the built-in options.
+
+## Theme JSON structure
+
+A theme file has two top-level keys: `metadata` and `colors`.
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/Chatterino/chatterino2/master/docs/ChatterinoTheme.schema.json",
+  "metadata": {
+    "iconTheme": "light",
+    "fallbackTheme": "Dark"
+  },
+  "colors": {
+    "accent": "#9146FF",
+    "window": {
+      "background": "#18181B",
+      "text": "#EFEFF1"
+    },
+    "messages": {
+      "backgrounds": {
+        "regular": "#18181B",
+        "alternate": "#1F1F23"
+      },
+      "textColors": {
+        "regular": "#EFEFF1",
+        "caret": "#EFEFF1",
+        "link": "#9146FF",
+        "system": "#ADADB8",
+        "chatPlaceholder": "#53535F"
+      },
+      "disabled": "#53535F",
+      "selection": "#4A3F75",
+      "highlightAnimationStart": "#9146FF",
+      "highlightAnimationEnd": "#18181B"
+    },
+    "tabs": {
+      "dividerLine": "#3D3D43",
+      "liveIndicator": "#EB0400",
+      "rerunIndicator": "#FAB301",
+      "regular": {
+        "text": "#ADADB8",
+        "backgrounds": { "regular": "#1F1F23", "hover": "#26262C", "unfocused": "#1F1F23" },
+        "line": { "regular": "#1F1F23", "hover": "#26262C", "unfocused": "#1F1F23" }
+      },
+      "selected": {
+        "text": "#EFEFF1",
+        "backgrounds": { "regular": "#18181B", "hover": "#18181B", "unfocused": "#26262C" },
+        "line": { "regular": "#9146FF", "hover": "#9146FF", "unfocused": "#53535F" }
+      },
+      "highlighted": {
+        "text": "#EFEFF1",
+        "backgrounds": { "regular": "#3D1A78", "hover": "#4A2490", "unfocused": "#3D1A78" },
+        "line": { "regular": "#9146FF", "hover": "#9146FF", "unfocused": "#9146FF" }
+      },
+      "newMessage": {
+        "text": "#EFEFF1",
+        "backgrounds": { "regular": "#26262C", "hover": "#2E2E35", "unfocused": "#26262C" },
+        "line": { "regular": "#9146FF", "hover": "#9146FF", "unfocused": "#53535F" }
+      }
+    },
+    "scrollbars": {
+      "background": "#18181B",
+      "thumb": "#3D3D43",
+      "thumbSelected": "#9146FF"
+    },
+    "splits": {
+      "background": "#18181B",
+      "messageSeperator": "#3D3D43",
+      "dropPreview": "#4A3F75",
+      "dropPreviewBorder": "#9146FF",
+      "dropTargetRect": "#4A3F75",
+      "dropTargetRectBorder": "#9146FF",
+      "resizeHandle": "#9146FF",
+      "resizeHandleBackground": "#4A3F75",
+      "header": {
+        "background": "#1F1F23",
+        "border": "#3D3D43",
+        "focusedBackground": "#26262C",
+        "focusedBorder": "#9146FF",
+        "text": "#ADADB8",
+        "focusedText": "#EFEFF1"
+      },
+      "input": {
+        "background": "#1F1F23",
+        "backgroundPulse": "#3D1A78",
+        "text": "#EFEFF1"
+      }
+    },
+    "overlayMessages": {
+      "background": "#18181B",
+      "backgrounds": { "regular": "#18181B", "alternate": "#1F1F23" },
+      "textColors": {
+        "regular": "#EFEFF1",
+        "caret": "#EFEFF1",
+        "link": "#9146FF",
+        "system": "#ADADB8",
+        "chatPlaceholder": "#53535F"
+      },
+      "disabled": "#53535F",
+      "selection": "#4A3F75"
+    }
+  }
+}
+```
+
+### Key sections
+
+<AccordionGroup>
+  <Accordion title="metadata">
+    Controls non-color theme properties.
+
+    | Field | Values | Description |
+    |-------|--------|-------------|
+    | `iconTheme` | `"light"` or `"dark"` | Which icon set to use. Use `"light"` icons on dark backgrounds and `"dark"` icons on light backgrounds. **Required.** |
+    | `fallbackTheme` | `"Dark"`, `"Light"`, `"Black"`, `"White"` | The built-in theme used for any color not defined in your file. Defaults to `"Dark"`. |
+  </Accordion>
+
+  <Accordion title="colors.window">
+    Background and text color for the main application window chrome.
+
+    ```json
+    "window": {
+      "background": "#18181B",
+      "text": "#EFEFF1"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="colors.messages">
+    Colors for the chat message area.
+
+    - `backgrounds.regular` — default message row background
+    - `backgrounds.alternate` — every other row when alternating backgrounds is enabled
+    - `textColors.regular` — main message text
+    - `textColors.caret` — text input cursor
+    - `textColors.link` — hyperlink color
+    - `textColors.system` — system/notification message text
+    - `textColors.chatPlaceholder` — placeholder text in the chat input box
+    - `disabled` — color of deleted/moderated message text
+    - `selection` — text selection highlight
+    - `highlightAnimationStart` / `highlightAnimationEnd` — gradient used when a highlighted message animates in
+  </Accordion>
+
+  <Accordion title="colors.tabs">
+    Colors for the tab bar. Each of `regular`, `selected`, `highlighted`, and `newMessage` has three sub-objects: `backgrounds`, `line`, and `text`. Each of `backgrounds` and `line` has `regular`, `hover`, and `unfocused` variants.
+
+    Additional fields at the `tabs` level:
+
+    - `dividerLine` — the thin line separating the tab bar from content
+    - `liveIndicator` — color of the live-stream dot on tabs
+    - `rerunIndicator` — color of the rerun dot
+  </Accordion>
+
+  <Accordion title="colors.scrollbars">
+    Colors for the chat scrollbar.
+
+    ```json
+    "scrollbars": {
+      "background": "#18181B",
+      "thumb": "#3D3D43",
+      "thumbSelected": "#9146FF"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="colors.splits">
+    Colors for chat splits (panes), including the header bar, drag-and-drop previews, resize handles, and the chat input box.
+  </Accordion>
+
+  <Accordion title="colors.overlayMessages">
+    Colors used in the stream overlay mode, which displays chat over a transparent window.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Chatterino uses Qt's color format for 8-digit hex values. The byte order is **`#AARRGGBB`** (alpha first), not `#RRGGBBAA` as used in CSS. For example, 50 % transparent white is `#80FFFFFF`, not `#FFFFFF80`. Standard 6-digit `#RRGGBB` and 3-digit `#RGB` values (fully opaque) work as expected.
+</Note>
+
+## Loading a custom theme
+
+<Steps>
+  <Step title="Place the file">
+    Copy your `.json` theme file into the **Themes** directory for your platform (see [Theme file location](#theme-file-location) above).
+  </Step>
+  <Step title="Open Settings">
+    Click the gear icon to open **Settings → General → Interface**.
+  </Step>
+  <Step title="Select your theme">
+    Open the **Theme** dropdown. Your theme file appears listed by its file name (without extension). Select it to apply immediately.
+  </Step>
+</Steps>
+
+If the theme file is malformed or missing required fields, Chatterino falls back to the built-in **Dark** theme (or whichever theme you set as `fallbackTheme` in `metadata`).
+
+## Auto-reload during development
+
+Chatterino can watch a theme file for changes and reload it automatically. This is useful when authoring a theme. To enable it, select your theme and look for the **Auto-reload theme** option in the theme settings area.
+
+## Community themes
+
+Community-created themes are shared on the [Chatterino GitHub Discussions](https://github.com/Chatterino/chatterino2/discussions) page and in the `#themes` channels of community Discord servers. Download a `.json` file, place it in your **Themes** directory, and select it from the dropdown.

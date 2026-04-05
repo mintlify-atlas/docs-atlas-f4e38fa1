@@ -1,0 +1,157 @@
+---
+title: "Building on Linux"
+description: "Compile Chatterino 2 from source on Linux"
+---
+
+<Note>
+  The minimum supported Qt version is **5.15.2**, but Qt 6 is strongly preferred and used in all official builds.
+</Note>
+
+## Prerequisites
+
+Clone the repository with all required submodules before installing dependencies:
+
+```bash
+git clone --recurse-submodules https://github.com/Chatterino/chatterino2.git
+```
+
+If you already cloned without submodules, initialize them with:
+
+```bash
+git submodule update --init --recursive
+```
+
+## Install dependencies
+
+<Tabs>
+  <Tab title="Ubuntu">
+    <Warning>
+      Building on Ubuntu requires Docker. Use the pre-configured build images:
+
+      - **Ubuntu 22.04**: `ghcr.io/chatterino/chatterino2-build-ubuntu-22.04`
+      - **Ubuntu 24.04**: `ghcr.io/chatterino/chatterino2-build-ubuntu-24.04`
+
+      The built binary is exportable from the final image and can run on your system with a static build. See the [build.yml workflow](https://github.com/Chatterino/chatterino2/blob/master/.github/workflows/build.yml) for the exact CMake flags used.
+    </Warning>
+  </Tab>
+  <Tab title="Debian">
+    Requires Debian 13 (trixie) or later for Qt 6 packages.
+
+    ```bash
+    sudo apt install qt6-base-dev qt6-svg-dev qt6-image-formats-plugins \
+      libboost-dev libnotify-dev libssl-dev libsecret-1-dev \
+      pkg-config cmake g++ git hunspell
+    ```
+  </Tab>
+  <Tab title="Arch Linux">
+    ```bash
+    sudo pacman -S --needed qt6-base qt6-tools boost-libs openssl \
+      qt6-imageformats qt6-svg boost libnotify rapidjson \
+      pkgconf cmake hunspell
+    ```
+
+    If you use Wayland, also install `qt6-wayland`:
+
+    ```bash
+    sudo pacman -S qt6-wayland
+    ```
+
+    Alternatively, use the [chatterino2-git](https://aur.archlinux.org/packages/chatterino2-git/) AUR package to build and install Chatterino automatically.
+  </Tab>
+  <Tab title="openSUSE">
+    ```bash
+    sudo zypper install cmake pkgconf boost-devel libboost_json1_89_0-devel \
+      desktop-file-utils libappstream-glib8 hunspell ninja doxygen qt6-tools-devel
+    ```
+  </Tab>
+  <Tab title="Fedora">
+    Works for Fedora 39 and above. For other Red Hat-based distros, substitute `dnf` with `yum`.
+
+    ```bash
+    sudo dnf install qt6-qtbase-devel qt6-qtimageformats qt6-qtsvg-devel \
+      g++ git openssl-devel boost-devel libnotify-devel cmake hunspell
+    ```
+  </Tab>
+  <Tab title="NixOS">
+    ```bash
+    nix-shell -p openssl boost qt6.full pkg-config cmake libnotify hunspell
+    ```
+  </Tab>
+  <Tab title="Gentoo">
+    ```bash
+    doas emerge dev-libs/openssl dev-qt/qt5compat dev-qt/qtbase dev-qt/qtsvg \
+      dev-qt/qtimageformats x11-libs/libnotify dev-libs/qtkeychain \
+      dev-libs/boost dev-build/cmake app-text/hunspell
+    ```
+  </Tab>
+</Tabs>
+
+## Build steps
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone --recurse-submodules https://github.com/Chatterino/chatterino2.git
+    cd chatterino2
+    ```
+  </Step>
+  <Step title="Create a build directory">
+    ```bash
+    mkdir build
+    cd build
+    ```
+  </Step>
+  <Step title="Configure with CMake">
+    Run CMake to generate the build files:
+
+    ```bash
+    cmake -DBUILD_WITH_QTKEYCHAIN=OFF -DCHATTERINO_SPELLCHECK=ON ..
+    ```
+
+    To enable Lua plugin support, add `-DCHATTERINO_PLUGINS=ON`:
+
+    ```bash
+    cmake -DBUILD_WITH_QTKEYCHAIN=OFF -DCHATTERINO_SPELLCHECK=ON -DCHATTERINO_PLUGINS=ON ..
+    ```
+
+    <Note>
+      `-DCHATTERINO_PLUGINS=ON` enables the **alpha** Lua plugin system. This feature is still experimental.
+    </Note>
+  </Step>
+  <Step title="Build the project">
+    ```bash
+    cmake --build .
+    ```
+
+    The resulting binary will be placed in the `bin/` directory inside your build folder.
+  </Step>
+</Steps>
+
+## Qt Creator (alternative)
+
+You can also build using the Qt Creator IDE instead of the terminal:
+
+1. Install Qt Creator for your distro — for example, on Debian/Ubuntu:
+   ```bash
+   sudo apt install qtcreator
+   ```
+2. Open `CMakeLists.txt` in Qt Creator.
+3. Select the kit and build configuration you want to use.
+4. Click the build (hammer) or run (play) button.
+
+## CMake build options
+
+The following CMake options can be passed to the `cmake` configure command with `-D<OPTION>=<VALUE>`:
+
+| Option | Default | Description |
+|---|---|---|
+| `CHATTERINO_PLUGINS` | `ON` | Enable alpha Lua plugin support |
+| `CHATTERINO_SPELLCHECK` | `OFF` | Enable spellchecking (requires Hunspell) |
+| `BUILD_WITH_QTKEYCHAIN` | `ON` | Store credentials in the system keychain |
+| `BUILD_WITH_QT6` | `ON` | Build against Qt 6 instead of Qt 5 |
+| `BUILD_WITH_LIBNOTIFY` | `ON` | Enable desktop notifications via libnotify |
+| `BUILD_WITH_CRASHPAD` | `OFF` | Attach Crashpad for crash reporting |
+| `CHATTERINO_LTO` | `OFF` | Enable link-time optimisation across all targets |
+| `BUILD_TESTS` | `OFF` | Build the test suite |
+| `BUILD_BENCHMARKS` | `OFF` | Build benchmarks |
+| `CHATTERINO_NIGHTLY_BUILD` | `OFF` | Mark the build as a nightly release |

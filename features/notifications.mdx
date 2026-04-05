@@ -1,0 +1,97 @@
+---
+title: "Notifications"
+description: "Stay informed about live streams and mentions"
+---
+
+Chatterino surfaces important events — mentions, highlights, live stream alerts, and whispers — through a combination of in-app views and native desktop notifications, so you never miss something important even when Chatterino is in the background.
+
+<Note>
+Desktop notification behavior varies by platform. On **Linux**, Chatterino uses `libnotify` (via D-Bus) to send notifications to your desktop environment's notification daemon. On **Windows**, notifications appear in the Action Center. On **macOS**, they appear in Notification Center. Ensure notifications are permitted for Chatterino in your system settings.
+</Note>
+
+## Desktop Notifications
+
+When a message matches a highlight rule that has **Flash taskbar** (alert) enabled, Chatterino sends a native desktop notification containing the channel name and message text. This works even when the Chatterino window is minimized or behind other windows.
+
+To enable notifications for a highlight rule:
+
+1. Open **Settings → Highlighting**.
+2. Check the **Flash taskbar** checkbox for the rule you want.
+3. Optionally enable **Play sound** to pair the notification with an audio cue.
+
+## Notification Sounds
+
+Each highlight rule can play an independent sound when triggered:
+
+- **Built-in tones**: choose from a set of short notification sounds included with Chatterino.
+- **Custom sound file**: point to any local audio file (WAV, MP3, OGG). Click the speaker icon next to a highlight rule to browse.
+
+A per-split **Set highlight sounds** toggle (Split hotkey category) lets you mute highlight audio for a specific split without changing your rules — useful when you are streaming and do not want sound from a busy channel.
+
+<Info>
+If highlight sounds are not playing reliably with a wireless audio device, enable **"Disable sound device sleeping"** in **Settings → General**. This setting (added in v2.5.5) keeps the audio device active to prevent latency on the first notification sound.
+</Info>
+
+## Live Stream Notifications
+
+Chatterino can notify you when a channel you follow goes live. This is configured per-split:
+
+- Right-click a split header and toggle **Enable live notification**, or
+- Use the **Set channel live notification** hotkey action (Split category) to toggle it for the focused split.
+
+When the channel goes live, a desktop notification appears with the channel name and stream title.
+
+## The /Live Channel
+
+The special **`/live`** channel is a built-in feed that aggregates live status for all channels you have open notifications enabled for. Open it like any other channel:
+
+1. Click **+** to create a new split.
+2. Type `/live` as the channel name and press <kbd>Enter</kbd>.
+
+The `/live` channel shows a list of currently live channels, updating in real time. Click a channel name to open it in a new split.
+
+## Mentions Tab
+
+The **Mentions** tab collects every message across all open channels that matched a highlight rule with **Show in Mentions** enabled (your username mention rules are included by default).
+
+<Steps>
+  <Step title="Open the Mentions tab">
+    Click the **Mentions** button in the sidebar or tab bar. It may show a badge count when there are unread mentions.
+  </Step>
+  <Step title="Review mentions">
+    Each entry shows the channel it came from, the sender's name, and the full message text. Timestamps are shown alongside each entry.
+  </Step>
+  <Step title="Jump to context">
+    Click a mention to open that channel in a new split scrolled to the relevant message.
+  </Step>
+</Steps>
+
+To control which highlight rules contribute to the Mentions tab, open **Settings → Highlighting** and check or uncheck **Show in Mentions** for individual rules.
+
+## Whisper Notifications
+
+When you receive a Twitch whisper, Chatterino displays it in the dedicated **`/whispers`** channel and triggers a desktop notification (if alerts are enabled for your username highlight rule). Open the whispers channel the same way as `/live`:
+
+1. Create a new split.
+2. Type `/whispers` as the channel name.
+
+You can also reply to whispers directly from the `/whispers` split using the `/w <username> <message>` command.
+
+## Streamer Mode
+
+**Streamer Mode** hides sensitive information in the Chatterino UI to prevent accidental on-screen leaks while you are streaming:
+
+- Hides your account details
+- Suppresses desktop notifications (so notification pop-ups do not appear in your capture)
+- Can optionally blur or hide channel-specific data
+
+<Tabs>
+  <Tab title="Manual control">
+    Toggle Streamer Mode with the **Set streamer mode** hotkey action (Window category). You can set it to on, off, or back to auto.
+  </Tab>
+  <Tab title="Automatic detection">
+    Set Streamer Mode to **Auto** and Chatterino will detect when a streaming application (OBS Studio, Streamlabs, etc.) is running and enable Streamer Mode automatically. Automatic detection works on Windows, macOS, and Flatpak on Linux.
+  </Tab>
+</Tabs>
+
+Configure Streamer Mode behavior in **Settings → General → Streamer Mode**.

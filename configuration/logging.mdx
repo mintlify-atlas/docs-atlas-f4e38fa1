@@ -1,0 +1,98 @@
+---
+title: 'Logging'
+description: 'Saving chat logs to disk'
+---
+
+Chatterino can write all chat messages to plain text files on disk. Logging is disabled by default.
+
+## Enabling chat logging
+
+<Steps>
+  <Step title="Open Settings">
+    Click the gear icon to open **Settings**, then select **Moderation** from the sidebar.
+  </Step>
+  <Step title="Enable logging">
+    Under the **Logs** section, toggle **Enable logging** on.
+  </Step>
+  <Step title="Choose which channels to log">
+    - Leave **Log only listed channels** off to log every channel you open.
+    - Enable **Log only listed channels** to log only the channels you add to the list below that toggle.
+  </Step>
+</Steps>
+
+## Log file location
+
+By default, log files are written to the **Logs** subdirectory inside Chatterino's data folder.
+
+<Note>
+  The exact path depends on your platform and installation type:
+
+  | Platform | Default path |
+  |----------|-------------|
+  | Windows (installed) | `%APPDATA%\Chatterino2\Logs\` |
+  | Windows (portable) | `<chatterino-folder>\Logs\` |
+  | macOS | `~/Library/Application Support/chatterino/Logs/` |
+  | Linux | `~/.local/share/chatterino/Logs/` |
+
+  You can override this location by entering a custom path in the **Custom log path** field in **Settings → Moderation → Logs**.
+</Note>
+
+## Log file naming convention
+
+Chatterino organizes log files into subdirectories by platform and channel type:
+
+```
+Logs/
+└── Twitch/
+    ├── Channels/
+    │   ├── channelname/
+    │   │   ├── channelname-2025-04-01.log
+    │   │   └── channelname-2025-04-02.log
+    │   └── anotherchannel/
+    │       └── anotherchannel-2025-04-01.log
+    ├── Whispers/
+    ├── Mentions/
+    ├── Live/
+    └── AutoMod/
+```
+
+Each file is named `<channelname>-<yyyy-MM-dd>.log`. A new file is created automatically at midnight, so each file contains exactly one day of messages.
+
+If **Store separate logs per stream** is enabled in settings, an additional file per stream session is created alongside the daily log, named `<channelname>-<streamID>.log`.
+
+## Log file format
+
+Log files are plain UTF-8 text. Each session starts and ends with a comment line, and each message is on its own line.
+
+```text
+# Start logging at 2025-04-01 09:00:00 UTC
+[09:00:15] streamername: Hello everyone!
+[09:00:22] viewer1: PogChamp
+[09:01:05] viewer2 SomeDisplayName: Hey chat
+# Stop logging at 2025-04-01 09:05:00 UTC
+```
+
+The timestamp format used in log files is configured separately from the chat display timestamp. Change it with the **Log timestamp format** setting in **Settings → Moderation → Logs** (default: `hh:mm:ss`). Set it to `Disable` to omit timestamps from log lines.
+
+When a user has both a login name and a localized display name that differ, both appear: `DisplayName loginname: message text`.
+
+For the `/mentions` and `/automod` special channels, the source channel is prepended to each line: `#channelname DisplayName loginname: message text`.
+
+## Logging selected channels only
+
+To log only specific channels:
+
+<Steps>
+  <Step title="Enable log only listed channels">
+    In **Settings → Moderation → Logs**, enable **Log only listed channels**.
+  </Step>
+  <Step title="Add channels to the list">
+    Click the **+** button and enter the Twitch login name of the channel to log.
+  </Step>
+</Steps>
+
+Channels not in the list will not produce any log files, even if you open them in Chatterino.
+
+<Tip>
+  Log files grow indefinitely — Chatterino does not rotate or delete old files automatically. If you leave logging enabled for many channels over a long period, periodically archive or delete old `.log` files to manage disk usage. Because files are split by date, you can safely remove any file from a past date without affecting current logging.
+</Tip>

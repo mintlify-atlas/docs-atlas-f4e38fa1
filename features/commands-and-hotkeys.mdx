@@ -1,0 +1,254 @@
+---
+title: "Commands & Hotkeys"
+description: "Built-in commands and keyboard shortcuts"
+---
+
+Chatterino ships with a comprehensive set of slash commands that mirror — and extend — the commands available in the native Twitch chat interface. It also has a fully configurable hotkey system for keyboard-driven workflows.
+
+---
+
+## Built-in Commands
+
+Type any of these commands in the message input and press <kbd>Enter</kbd> to execute them. Commands are tab-completable: type `/` followed by the first few letters to see suggestions.
+
+### General Chat
+
+| Command | Description |
+|---|---|
+| `/me <message>` | Send an action message (displayed in italics with your name color) |
+| `/w <username> <message>` | Send a whisper to another user |
+| `/color <color>` | Change your chat name color (e.g. `/color red` or `/color #ff6600`) |
+| `/reply <message-id> <message>` | Reply to a specific message by ID |
+
+### Clips
+
+```
+/clip [title] [duration]
+```
+
+Creates a Twitch clip of the current stream. Optionally provide a `title` (quoted string) and `duration` in seconds (5–60). Added in v2.5.5.
+
+### Announcements
+
+```
+/announce <message>
+/announceblue <message>
+/announcegreen <message>
+/announceorange <message>
+/announcepurple <message>
+```
+
+Post an announcement in the channel (requires appropriate permissions). Color variants set the announcement's highlight color.
+
+### Moderation Commands
+
+| Command | Description |
+|---|---|
+| `/ban <user> [reason]` | Permanently ban a user |
+| `/unban <user>` | Unban or untimeout a user |
+| `/timeout <user> <seconds> [reason]` | Temporarily time out a user |
+| `/untimeout <user>` | Remove an active timeout |
+| `/delete <message-id>` | Delete a specific message |
+| `/clear` | Clear all chat messages (mod/broadcaster) |
+| `/warn <user> [reason]` | Issue an official Twitch warning |
+| `/monitor <user>` | Put a user in monitor mode |
+| `/unmonitor <user>` | Remove monitor mode from a user |
+| `/restrict <user>` | Restrict a user's chat privileges |
+| `/unrestrict <user>` | Remove restrictions from a user |
+
+### Chat Mode Commands (Moderators)
+
+| Command | Description |
+|---|---|
+| `/slow [seconds]` | Enable slow mode |
+| `/slowoff` | Disable slow mode |
+| `/subscribers` | Enable subscriber-only mode |
+| `/subscribersoff` | Disable subscriber-only mode |
+| `/emoteonly` | Enable emote-only mode |
+| `/emoteonlyoff` | Disable emote-only mode |
+| `/followers [duration]` | Enable follower-only mode |
+| `/followersoff` | Disable follower-only mode |
+
+### Channel Role Commands (Broadcasters / Mods)
+
+| Command | Description |
+|---|---|
+| `/mod <user>` | Grant moderator status |
+| `/unmod <user>` | Remove moderator status |
+| `/vip <user>` | Grant VIP status |
+| `/unvip <user>` | Remove VIP status |
+| `/mods` | List current moderators |
+| `/vips` | List current VIPs |
+
+### Raid Commands (Broadcasters)
+
+| Command | Description |
+|---|---|
+| `/raid <channel>` | Start a raid to another channel |
+| `/unraid` | Cancel an ongoing raid |
+| `/shoutout <username>` | Send a native Twitch shoutout |
+
+### Poll Commands (Broadcaster Only)
+
+```
+/poll
+/cancelpoll
+/endpoll
+```
+
+### Prediction Commands (Broadcaster Only)
+
+```
+/prediction
+/cancelprediction
+/lockprediction
+/completeprediction
+```
+
+### Shield Mode and Commercial (Broadcaster / Mods)
+
+```
+/shieldmode on|off
+/commercial <seconds>
+```
+
+---
+
+## Custom Commands
+
+You can define your own slash commands that expand to any text, including dynamic placeholders.
+
+### Creating a Custom Command
+
+<Steps>
+  <Step title="Open Settings">
+    Press <kbd>Ctrl</kbd>+<kbd>,</kbd> to open Settings, then click **Commands** in the sidebar.
+  </Step>
+  <Step title="Add a command">
+    Click the **+** button to create a new row. Enter the command trigger in the **Trigger** column (must start with `/`) and the expansion text in the **Command** column.
+  </Step>
+  <Step title="Use the command">
+    Type the trigger in any message input and press <kbd>Enter</kbd> or <kbd>Tab</kbd> to expand.
+  </Step>
+</Steps>
+
+### Command Placeholders
+
+Use curly-brace placeholders in the command body to insert dynamic values at execution time:
+
+| Placeholder | Value inserted |
+|---|---|
+| `{channel.name}` | Current channel's login name |
+| `{channel.id}` | Current channel's Twitch user ID |
+| `{stream.game}` | Game/category the channel is currently playing |
+| `{stream.title}` | Current stream title |
+| `{my.name}` | Your Twitch login name |
+| `{my.id}` | Your Twitch user ID |
+| `{user.name}` | Login name of the user whose message you right-clicked |
+| `{msg.id}` | ID of the message you right-clicked |
+| `{msg.text}` | Text of the message you right-clicked |
+
+**Example** — a custom lurk command:
+
+```
+/lurk  →  Heading out! Catch the vod of {channel.name} later!
+```
+
+---
+
+## Hotkeys
+
+Chatterino's hotkey system covers four categories of actions:
+
+<AccordionGroup>
+  <Accordion title="Window">
+    Actions that affect the entire Chatterino window.
+
+| Action | Default shortcut |
+|---|---|
+| Open settings | <kbd>Ctrl</kbd>+<kbd>,</kbd> |
+| Create new split | <kbd>Ctrl</kbd>+<kbd>T</kbd> |
+| Create new tab | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> |
+| Remove current tab | <kbd>Ctrl</kbd>+<kbd>W</kbd> |
+| Select next tab | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> |
+| Select previous tab | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> |
+| Select tab by index | <kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>9</kbd> |
+| Move tab left/right | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>PgUp</kbd> / <kbd>PgDn</kbd> |
+| Open quick switcher | <kbd>Ctrl</kbd>+<kbd>K</kbd> |
+| Open account selector | (configurable) |
+| New popup (split / window) | (configurable) |
+| Toggle local R9K | (configurable) |
+| Zoom in / out / reset | (configurable) |
+| Set streamer mode | (configurable) |
+| Quit Chatterino | <kbd>Ctrl</kbd>+<kbd>Q</kbd> |
+
+  </Accordion>
+  <Accordion title="Split">
+    Actions that apply to the currently focused split.
+
+| Action | Default shortcut |
+|---|---|
+| Change channel | <kbd>Ctrl</kbd>+<kbd>R</kbd> |
+| Close split | <kbd>Ctrl</kbd>+<kbd>W</kbd> |
+| Focus split up | <kbd>Alt</kbd>+<kbd>↑</kbd> |
+| Focus split down | <kbd>Alt</kbd>+<kbd>↓</kbd> |
+| Focus split left | <kbd>Alt</kbd>+<kbd>←</kbd> |
+| Focus split right | <kbd>Alt</kbd>+<kbd>→</kbd> |
+| Search current channel | <kbd>Ctrl</kbd>+<kbd>F</kbd> |
+| Search all channels | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
+| Scroll up one page | <kbd>PgUp</kbd> |
+| Scroll down one page | <kbd>PgDn</kbd> |
+| Scroll to top | <kbd>Home</kbd> |
+| Scroll to bottom | <kbd>End</kbd> |
+| Reload emotes | (configurable) |
+| Create a clip | (configurable) |
+| Open channel in browser | (configurable) |
+| Open mod view in browser | (configurable) |
+| Toggle moderation mode | (configurable) |
+| Set channel live notification | (configurable) |
+
+  </Accordion>
+  <Accordion title="Split input box">
+    Actions that apply to the message input field.
+
+| Action | Default shortcut |
+|---|---|
+| Send message | <kbd>Enter</kbd> |
+| Recall previous message | <kbd>↑</kbd> |
+| Recall next message | <kbd>↓</kbd> |
+| Open emotes list | <kbd>Ctrl</kbd>+<kbd>E</kbd> |
+| Copy (split / input / auto) | <kbd>Ctrl</kbd>+<kbd>C</kbd> |
+| Select all | <kbd>Ctrl</kbd>+<kbd>A</kbd> |
+| Clear input | (configurable) |
+| Undo | <kbd>Ctrl</kbd>+<kbd>Z</kbd> |
+| Redo | <kbd>Ctrl</kbd>+<kbd>Y</kbd> |
+
+  </Accordion>
+  <Accordion title="Popup windows">
+    Actions available in floating popup windows (usercard, search, etc.).
+
+| Action | Default shortcut |
+|---|---|
+| Close popup | <kbd>Escape</kbd> |
+| Confirm action | <kbd>Enter</kbd> |
+| Scroll up / down | <kbd>PgUp</kbd> / <kbd>PgDn</kbd> |
+| Focus search box | <kbd>Ctrl</kbd>+<kbd>F</kbd> |
+| Pin window | (configurable) |
+
+  </Accordion>
+</AccordionGroup>
+
+### Configuring Hotkeys
+
+All hotkeys are configurable in **Settings → Keyboard Shortcuts**. Each hotkey has:
+
+- A **category** (Window, Split, Split input box, Popup windows)
+- An **action name**
+- A **key sequence** (e.g. `Ctrl+R`)
+- Optional **arguments** (e.g. direction for focus actions)
+
+Click any row to edit the key sequence. Duplicate bindings within the same category are flagged automatically.
+
+<Tip>
+Bind the **Run a command** hotkey action (Split category) to frequently used custom commands — for example, bind <kbd>F1</kbd> to run your lurk command without typing it every time.
+</Tip>

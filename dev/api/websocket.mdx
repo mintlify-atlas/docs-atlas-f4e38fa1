@@ -1,0 +1,147 @@
+---
+title: "WebSocket API"
+description: "Connect to WebSocket servers from Lua plugins"
+---
+
+The WebSocket API lets plugins maintain persistent, bidirectional connections to WebSocket servers. The connection is established immediately when you call `WebSocket.new()`.
+
+## `WebSocket` class
+
+### `WebSocket.new(url[, options])`
+
+Creates a new `WebSocket` and begins connecting to the given URL. The `options` table is optional — all its fields are also optional.
+
+<ParamField path="url" type="string" required>
+  The WebSocket server URL, e.g. `"wss://example.com/stream"`.
+</ParamField>
+
+<ParamField path="options" type="table">
+  An optional table with connection options and event handlers.
+
+  <Expandable title="options fields">
+    <ParamField path="options.headers" type="table<string, string>">
+      Additional headers to send during the WebSocket handshake. Any headers specified here overwrite the ones Chatterino sets by default.
+    </ParamField>
+
+    <ParamField path="options.on_open" type="function">
+      Called with no arguments when the WebSocket handshake completes and the connection is established.
+    </ParamField>
+
+    <ParamField path="options.on_text" type="function">
+      Called with a single `string` argument whenever a text message arrives.
+    </ParamField>
+
+    <ParamField path="options.on_binary" type="function">
+      Called with a single `string` argument whenever a binary message arrives. The data may not be valid UTF-8.
+    </ParamField>
+
+    <ParamField path="options.on_close" type="function">
+      Called with no arguments when the connection closes or when the connection attempt fails.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="returns" type="WebSocket">
+  The WebSocket object.
+</ResponseField>
+
+The returned object has writable properties for all four event handlers: `on_open`, `on_text`, `on_binary`, and `on_close`. You can set or replace them at any time after construction.
+
+### `WebSocket:send_text(data)`
+
+Sends a text message to the server.
+
+<Note>
+  If the connection is not yet established when you call this, the message is queued and sent automatically once the handshake completes.
+</Note>
+
+<ParamField path="data" type="string" required>
+  The text message to send.
+</ParamField>
+
+### `WebSocket:send_binary(data)`
+
+Sends a binary message to the server. Like `send_text`, messages sent before the connection is established are queued.
+
+<ParamField path="data" type="string" required>
+  The binary data to send.
+</ParamField>
+
+### `WebSocket:close()`
+
+Closes the WebSocket connection. After this call, `on_close` will be invoked.
+
+---
+
+## Writable handler properties
+
+After construction, you can assign or reassign the event handler functions directly on the WebSocket object:
+
+| Property    | Type                    | Description                                                   |
+| ----------- | ----------------------- | ------------------------------------------------------------- |
+| `on_open`   | `function()` or `nil`   | Called when the connection is established                     |
+| `on_text`   | `function(data: string)` or `nil` | Called on each incoming text message             |
+| `on_binary` | `function(data: string)` or `nil` | Called on each incoming binary message           |
+| `on_close`  | `function()` or `nil`   | Called when the connection closes or the attempt fails        |
+
+---
+
+## Example
+
+```lua
+local ws = c2.WebSocket.new("wss://echo.websocket.org",
+    -- the options table is optional
+    {
+        on_open = function()
+            print("Connection established")
+        end,
+        on_close = function()
+            print("Connection closed")
+        end
+    }
+)
+
+-- handlers can also be set after construction
+ws.on_text = function(data)
+    print("Got text: " .. data)
+end
+
+ws.on_binary = function(data)
+    print("Got binary data, length: " .. #data)
+end
+
+-- messages sent before the connection is ready are queued automatically
+ws:send_text("Hello, World!")
+```
+
+---
+
+## Example: Twitch EventSub
+
+```lua
+local json = require("chatterino.json")
+
+local ws
+local session_id
+
+ws = c2.WebSocket.new("wss://eventsub.wss.twitch.tv/ws", {
+    on_open = function()
+        print("EventSub connected")
+    end,
+    on_text = function(data)
+        local ok, msg = pcall(json.parse, data)
+        if not ok then return end
+
+        local msg_type = msg.metadata and msg.metadata.message_type
+        if msg_type == "session_welcome" then
+            session_id = msg.payload.session.id
+            print("Session ID:", session_id)
+        elseif msg_type == "notification" then
+            print("Event:", json.stringify(msg.payload.event))
+        end
+    end,
+    on_close = function()
+        print("EventSub disconnected")
+    end
+})
+```

@@ -1,0 +1,102 @@
+---
+title: "Contributing"
+description: "How to contribute to Chatterino 2"
+---
+
+Contributions are welcome — whether that's bug fixes, new features, or improvements to documentation. This page covers the process for getting your changes into the project.
+
+## Before you start
+
+Check [GitHub Issues](https://github.com/Chatterino/chatterino2/issues) to find things to work on. Look for issues tagged `good first issue` if you're new to the codebase. For larger changes, open an issue first to discuss the approach before writing code.
+
+<Note>
+  Always create a dedicated branch for your pull request. Do not work directly on `master`, `main`, or `mainline`. Using a specific branch prevents problems when syncing your fork after the PR is merged.
+</Note>
+
+## How to contribute
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork the Chatterino 2 repository on GitHub, then clone your fork with all required submodules:
+
+    ```bash
+    git clone --recurse-submodules https://github.com/YOUR_USERNAME/chatterino2.git
+    ```
+  </Step>
+  <Step title="Create a feature branch">
+    Create a new branch from `master` for your changes:
+
+    ```bash
+    git checkout -b my-feature-branch
+    ```
+
+    Do not work on `master`, `main`, or `mainline` directly.
+  </Step>
+  <Step title="Make changes following the code style guidelines">
+    Write your code following the project's C++ conventions. The codebase uses `clang-format` for automatic formatting — run it before committing, or set up format-on-save in your editor.
+
+    See the [Code Style](/dev/code-style) page for the full set of conventions used in this project.
+  </Step>
+  <Step title="Write or update tests if applicable">
+    Tests live in the `tests/` directory and benchmarks in `benchmarks/`. If your change affects existing behavior or introduces new logic, add or update tests to cover it.
+
+    Enable tests in your build with the `BUILD_TESTS=ON` CMake option:
+
+    ```bash
+    cmake -DBUILD_TESTS=ON ..
+    ```
+  </Step>
+  <Step title="Run the tests">
+    Build and run the test suite to verify nothing is broken:
+
+    ```bash
+    cmake --build . --target test
+    ```
+
+    Or run all tests using CTest directly from your build directory:
+
+    ```bash
+    ctest
+    ```
+  </Step>
+  <Step title="Open a pull request">
+    Push your branch to your fork and open a pull request against the `master` branch of the main repository. Describe what the change does and why, and reference any related issues.
+  </Step>
+</Steps>
+
+## Contribution guidelines
+
+Full contribution guidelines for developers are available at [wiki.chatterino.com](https://wiki.chatterino.com/Contributing%20for%20Developers). The wiki covers additional conventions and expectations that supplement what is described here.
+
+## Development resources
+
+<AccordionGroup>
+  <Accordion title="Doxygen documentation">
+    Auto-generated API documentation is published daily at [doxygen.chatterino.com](https://doxygen.chatterino.com). Use it to browse class hierarchies, member documentation, and source cross-references.
+  </Accordion>
+  <Accordion title="Wiki">
+    The Chatterino wiki at [wiki.chatterino.com](https://wiki.chatterino.com) contains user-facing documentation as well as developer guides covering architecture, conventions, and contribution policies.
+  </Accordion>
+  <Accordion title="GitHub Discussions">
+    For questions about the codebase or to discuss a potential contribution before writing code, use [GitHub Discussions](https://github.com/Chatterino/chatterino2/discussions).
+  </Accordion>
+</AccordionGroup>
+
+## Tests and benchmarks
+
+| Directory | Contents |
+|---|---|
+| `tests/` | Unit and integration tests built with the `BUILD_TESTS=ON` CMake option |
+| `benchmarks/` | Performance benchmarks built with the `BUILD_BENCHMARKS=ON` CMake option |
+
+Run benchmarks the same way as tests after enabling `BUILD_BENCHMARKS=ON` at configure time.
+
+## Git blame configuration
+
+The repository history includes large style-only commits that touch many files. To get more useful `git blame` output, configure Git to ignore those revisions:
+
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+The `.git-blame-ignore-revs` file lists all formatting-only commits. GitHub applies this automatically when browsing blame on the web.

@@ -1,0 +1,79 @@
+---
+title: "Splits & Tabs"
+description: "View multiple Twitch channels simultaneously"
+---
+
+Chatterino's layout is built around two concepts: **splits** and **tabs**. A split is a single channel pane showing one Twitch chat. A tab is a named workspace that holds one or more splits arranged side by side. Together they let you monitor as many channels as you need without opening multiple windows.
+
+## What Are Splits?
+
+A **split** is an individual channel pane. It displays the live chat for one Twitch channel, along with a header showing stream metadata and an input box for sending messages. You can have as many splits open as your screen allows — arrange them in any grid-like layout within a tab.
+
+A **tab** is a collection of splits. Think of tabs the same way you think of browser tabs: each one is a separate workspace you can switch between instantly. Moving between tabs does not interrupt your connections, so all channels keep loading in the background.
+
+<Tip>
+Use different tabs for different streaming contexts — for example, a "Gaming" tab with your favourite game-related channels, and an "IRL" tab for variety streamers. Switching tabs lets you jump between contexts with a single click.
+</Tip>
+
+## Opening and Arranging Splits
+
+<Steps>
+  <Step title="Open a new split">
+    Click the **+** button in the top-right corner of any tab. A channel picker appears — type the channel name and press <kbd>Enter</kbd> to open it.
+  </Step>
+  <Step title="Resize splits">
+    Drag the divider between two splits to redistribute horizontal or vertical space. Splits snap to equal proportions when you double-click the divider.
+  </Step>
+  <Step title="Change the channel">
+    Click the **channel name** in the split header to open the channel picker and load a different channel in the same split, or right-click the header for additional options.
+  </Step>
+  <Step title="Move a split">
+    Drag a split by its header to reorder it within the tab or drop it onto another tab's tab bar to move it there.
+  </Step>
+</Steps>
+
+## Managing Tabs
+
+Right-click any tab in the tab bar to access tab options:
+
+<AccordionGroup>
+  <Accordion title="Rename a tab">
+    Select **Rename Tab** from the context menu, or double-click the tab label directly. Type a new name and press <kbd>Enter</kbd>.
+  </Accordion>
+  <Accordion title="Reorder tabs">
+    Drag a tab left or right along the tab bar to change its position. You can also use **Settings → Keyboard Shortcuts** to bind "Move tab" hotkeys for reordering without the mouse. A **Sort Tabs Alphabetically** action is also available in the tab context menu.
+  </Accordion>
+  <Accordion title="Close a tab">
+    Middle-click a tab, or right-click and choose **Close Tab**. The **Close multiple visible tabs** option lets you bulk-close several tabs at once.
+  </Accordion>
+  <Accordion title="Create a new tab">
+    Click the **+** icon at the right end of the tab bar to open a fresh, empty tab.
+  </Accordion>
+</AccordionGroup>
+
+## The Split Header
+
+Each split has a header bar along the top that shows at-a-glance information about the channel:
+
+| Element | Description |
+|---|---|
+| Channel name | Clickable — opens the channel picker to switch channels |
+| Live indicator | A coloured dot shown when the channel is currently streaming |
+| Viewer count | Live viewer count, updated periodically |
+| Stream title | The broadcaster's current stream title |
+| Follower mode | Duration shown (e.g. `10m followers`) when follower-only mode is active |
+
+## Popup Windows
+
+You can detach any split into its own floating window — useful for keeping one channel visible while you work in another application.
+
+- **Detach a split**: right-click the split header and choose **Open as popup**, or use the **Window → New popup** hotkey action.
+- **Detach an entire tab**: right-click the tab and choose **Popup current tab as new window** to float all splits in a tab together.
+
+Popup windows behave identically to embedded splits: the chat updates in real time, you can type messages, and all highlight and filter rules still apply.
+
+## Keyboard Navigation Between Splits
+
+Use the **Focus neighbouring split** hotkey action (bound to <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>←</kbd> / <kbd>→</kbd> by default on Windows and Linux) to move focus between splits without touching the mouse. The focused split is highlighted with a coloured border.
+
+You can customise all split navigation keys in **Settings → Keyboard Shortcuts** under the **Split** category.
